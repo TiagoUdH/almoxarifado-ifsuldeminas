@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import {
@@ -17,6 +18,12 @@ const CHAVE_PREFERENCIA = 'notificacoes:ativas';
 
 // Mostra a notificação mesmo com o app em primeiro plano. Chamar uma vez na inicialização.
 export function configurarNotificacoes() {
+  if (Platform.OS === 'android') {
+    Notifications.setNotificationChannelAsync('estoque', {
+      name: 'Alertas de estoque',
+      importance: Notifications.AndroidImportance.HIGH,
+    }).catch(() => {});
+  }
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -25,6 +32,13 @@ export function configurarNotificacoes() {
       shouldSetBadge: false,
     }),
   });
+}
+
+// Ao entrar no app: se a preferência não foi desligada e a permissão ainda não foi decidida, pergunta.
+export async function inicializarNotificacoes() {
+  if (!(await notificacoesAtivadas())) return;
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status === 'undetermined') await Notifications.requestPermissionsAsync();
 }
 
 export async function notificacoesAtivadas() {
@@ -74,13 +88,17 @@ export function escutarNovosAlertas() {
     for (const mudanca of snap.docChanges()) {
       if (mudanca.type !== 'added' || mudanca.doc.metadata.hasPendingWrites) continue;
       const alerta = mudanca.doc.data({ serverTimestamps: 'estimate' });
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: 'Estoque baixo',
-          body: `${alerta.itemNome}: ${alerta.quantidade} em estoque (mínimo ${alerta.minimo}).`,
-        },
-        trigger: null,
-      });
+      try {
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: 'Estoque baixo',
+            body: `${alerta.itemNome}: ${alerta.quantidade} em estoque (mínimo ${alerta.minimo}).`,
+          },
+          trigger: Platform.OS === 'android' ? { channelId: 'estoque' } : null,
+        });
+      } catch {
+        // Sem permissão ou indisponível: o alerta continua visível na lista do app.
+      }
     }
   });
 }

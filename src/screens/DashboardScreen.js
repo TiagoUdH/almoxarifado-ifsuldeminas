@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import StatCard from '../components/StatCard';
 import QuickActionButton from '../components/QuickActionButton';
@@ -8,9 +8,14 @@ import { carregarResumo } from '../services/dashboard';
 import { observarMovimentacoes } from '../services/movimentacoes';
 import { useObservado } from '../hooks/useObservado';
 import { formatarRelativa } from '../utils/data';
+import { useAuth } from '../context/AuthContext';
+import { observarAlertas } from '../services/notificacoes';
 
 export default function DashboardScreen({ navigation }) {
+  const { usuario } = useAuth();
   const [resumo, setResumo] = useState(null);
+  const { dados: alertas } = useObservado((cb, onErr) => observarAlertas(cb, onErr), []);
+  const naoLidos = (alertas || []).filter(a => !(a.lidoPor || []).includes(usuario.uid)).length;
   const { dados: ultimas } = useObservado(
     (cb, onErr) => observarMovimentacoes(cb, onErr, { limite: 3 }),
     []
@@ -37,6 +42,14 @@ export default function DashboardScreen({ navigation }) {
         <Text style={styles.headerTitle}>IFSulDeMinas - Campus Muz</Text>
         <Text style={styles.headerSubtitle}>Almoxarifado</Text>
       </View>
+
+      {naoLidos > 0 && (
+        <TouchableOpacity style={styles.alerta} onPress={() => navigation.navigate('Alertas')}>
+          <Text style={styles.alertaTexto}>
+            ⚠️ {naoLidos} {naoLidos === 1 ? 'alerta de estoque baixo' : 'alertas de estoque baixo'}
+          </Text>
+        </TouchableOpacity>
+      )}
 
       <View style={styles.statsContainer}>
         <StatCard number={num('totalItens')} label="Itens Cadastrados" />
@@ -76,6 +89,8 @@ const styles = StyleSheet.create({
   header: { backgroundColor: '#1E90FF', padding: 20, alignItems: 'center' },
   headerTitle: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   headerSubtitle: { color: '#fff', fontSize: 14, marginTop: 4 },
+  alerta: { backgroundColor: '#fff3cd', margin: 10, marginBottom: 0, padding: 12, borderRadius: 8 },
+  alertaTexto: { color: '#856404', fontWeight: 'bold', fontSize: 13 },
   statsContainer: { flexDirection: 'row', flexWrap: 'wrap', padding: 10 },
   section: { padding: 15 },
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 10 },

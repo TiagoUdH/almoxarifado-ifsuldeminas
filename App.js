@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
+import { useEffect } from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -17,7 +18,11 @@ import UsuariosScreen from './src/screens/UsuariosScreen';
 import UsuarioFormScreen from './src/screens/UsuarioFormScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import SemAcessoScreen from './src/screens/SemAcessoScreen';
+import AlertasScreen from './src/screens/AlertasScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { configurarNotificacoes, inicializarNotificacoes, escutarNovosAlertas } from './src/services/notificacoes';
+
+configurarNotificacoes();
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -88,6 +93,13 @@ function MainTabs() {
 function Routes() {
   const { usuario, temAcesso, carregando } = useAuth();
 
+  // Com acesso liberado, escuta alertas de estoque baixo criados por outros dispositivos.
+  useEffect(() => {
+    if (!temAcesso) return undefined;
+    inicializarNotificacoes().catch(() => {});
+    return escutarNovosAlertas();
+  }, [temAcesso]);
+
   if (carregando) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f5f5' }}>
@@ -119,6 +131,7 @@ function Routes() {
             component={AlterarSenhaScreen}
             options={{ title: 'Alterar Senha' }}
           />
+          <Stack.Screen name="Alertas" component={AlertasScreen} options={{ title: 'Alertas de Estoque' }} />
           <Stack.Screen name="ItemForm" component={ItemFormScreen} options={{ title: 'Item' }} />
           <Stack.Screen name="Usuarios" component={UsuariosScreen} options={{ title: 'Usuários' }} />
           <Stack.Screen name="UsuarioForm" component={UsuarioFormScreen} options={{ title: 'Novo Usuário' }} />

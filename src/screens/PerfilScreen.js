@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
 import Avatar from '../components/Avatar';
 import InfoRow from '../components/InfoRow';
@@ -6,9 +6,24 @@ import MenuItem from '../components/MenuItem';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
 import { iniciais, ROTULO_PAPEL } from '../utils/texto';
+import { notificacoesAtivadas, definirNotificacoes } from '../services/notificacoes';
 
 export default function PerfilScreen({ navigation }) {
   const { perfil, usuario, sair, isAdmin } = useAuth();
+
+  const [notificacoes, setNotificacoes] = useState(true);
+
+  useEffect(() => {
+    notificacoesAtivadas().then(setNotificacoes);
+  }, []);
+
+  const handleNotificacoes = async () => {
+    const ativas = await definirNotificacoes(!notificacoes);
+    setNotificacoes(ativas);
+    if (!notificacoes && !ativas) {
+      Alert.alert('Permissão necessária', 'Ative as notificações do app nas configurações do aparelho.');
+    }
+  };
 
   const handleLogout = () => {
     Alert.alert('Sair', 'Deseja realmente sair do sistema?', [
@@ -40,7 +55,8 @@ export default function PerfilScreen({ navigation }) {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
-        <MenuItem icon="🔔" label="Notificações" />
+        <MenuItem icon="🔔" label={`Notificações: ${notificacoes ? 'ativadas' : 'desativadas'}`} onPress={handleNotificacoes} />
+        <MenuItem icon="⚠️" label="Alertas de Estoque" onPress={() => navigation.navigate('Alertas')} />
         {isAdmin && (
           <MenuItem icon="👥" label="Gerenciar Usuários" onPress={() => navigation.navigate('Usuarios')} />
         )}
