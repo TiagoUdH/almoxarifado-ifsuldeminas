@@ -126,8 +126,8 @@ service cloud.firestore {
       allow create: if ativo()
         && request.resource.data.keys().hasOnly([
           'tipo', 'itemId', 'itemNome', 'quantidade', 'unidade', 'responsavelUid',
-          'responsavelNome', 'setor', 'fornecedor', 'notaFiscal', 'finalidade',
-          'observacoes', 'dataMovimento', 'criadoEm'
+          'responsavelNome', 'solicitante', 'setor', 'fornecedor', 'notaFiscal',
+          'finalidade', 'observacoes', 'dataMovimento', 'criadoEm'
         ])
         && request.resource.data.keys().hasAll([
           'tipo', 'itemId', 'itemNome', 'quantidade', 'unidade', 'responsavelUid',
