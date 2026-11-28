@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { iniciais, ROTULO_PAPEL } from '../utils/texto';
 
 export default function PerfilScreen({ navigation }) {
-  const { perfil, usuario, sair } = useAuth();
+  const { perfil, usuario, sair, isAdmin } = useAuth();
 
   const handleLogout = () => {
     Alert.alert('Sair', 'Deseja realmente sair do sistema?', [
@@ -41,6 +41,9 @@ export default function PerfilScreen({ navigation }) {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
         <MenuItem icon="🔔" label="Notificações" />
+        {isAdmin && (
+          <MenuItem icon="👥" label="Gerenciar Usuários" onPress={() => navigation.navigate('Usuarios')} />
+        )}
         <MenuItem icon="🔒" label="Alterar Senha" onPress={() => navigation.navigate('AlterarSenha')} />
         <MenuItem icon="📱" label="Sobre o App" />
         <MenuItem icon="❓" label="Ajuda" />

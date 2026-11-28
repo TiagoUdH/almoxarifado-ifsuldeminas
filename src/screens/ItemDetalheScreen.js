@@ -5,6 +5,7 @@ import InfoRow from '../components/InfoRow';
 import MovimentacaoItem from '../components/MovimentacaoItem';
 import Button from '../components/Button';
 import Estado from '../components/Estado';
+import { useAuth } from '../context/AuthContext';
 import { getStatusEstoque } from '../utils/estoque';
 import { formatarDataBR } from '../utils/data';
 import { observarItem } from '../services/itens';
@@ -13,6 +14,7 @@ import { useObservado } from '../hooks/useObservado';
 
 export default function ItemDetalheScreen({ route, navigation }) {
   const { itemId } = route.params;
+  const { isAdmin } = useAuth();
   const { dados: item, carregando, erro } = useObservado((cb, onErr) => observarItem(itemId, cb, onErr), [itemId]);
   const { dados: movs } = useObservado(
     (cb, onErr) => observarMovimentacoes(cb, onErr, { itemId, limite: 5 }),
@@ -60,6 +62,12 @@ export default function ItemDetalheScreen({ route, navigation }) {
           />
         ))}
       </View>
+
+      {isAdmin && (
+        <View style={styles.actions}>
+          <Button label="Editar Item" variant="secondary" onPress={() => navigation.navigate('ItemForm', { itemId })} />
+        </View>
+      )}
 
       {item.ativo !== false && (
         <View style={styles.actions}>

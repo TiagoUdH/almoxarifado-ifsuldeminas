@@ -12,6 +12,9 @@ import HistoricoScreen from './src/screens/HistoricoScreen';
 import PerfilScreen from './src/screens/PerfilScreen';
 import ItemDetalheScreen from './src/screens/ItemDetalheScreen';
 import AlterarSenhaScreen from './src/screens/AlterarSenhaScreen';
+import ItemFormScreen from './src/screens/ItemFormScreen';
+import UsuariosScreen from './src/screens/UsuariosScreen';
+import UsuarioFormScreen from './src/screens/UsuarioFormScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import SemAcessoScreen from './src/screens/SemAcessoScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -116,6 +119,9 @@ function Routes() {
             component={AlterarSenhaScreen}
             options={{ title: 'Alterar Senha' }}
           />
+          <Stack.Screen name="ItemForm" component={ItemFormScreen} options={{ title: 'Item' }} />
+          <Stack.Screen name="Usuarios" component={UsuariosScreen} options={{ title: 'Usuários' }} />
+          <Stack.Screen name="UsuarioForm" component={UsuarioFormScreen} options={{ title: 'Novo Usuário' }} />
         </>
       )}
     </Stack.Navigator>

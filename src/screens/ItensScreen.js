@@ -3,11 +3,14 @@ import { View, StyleSheet, FlatList } from 'react-native';
 import SearchInput from '../components/SearchInput';
 import ItemCard from '../components/ItemCard';
 import Estado from '../components/Estado';
+import Button from '../components/Button';
+import { useAuth } from '../context/AuthContext';
 import { getStatusEstoque } from '../utils/estoque';
 import { observarItens } from '../services/itens';
 import { useObservado } from '../hooks/useObservado';
 
 export default function ItensScreen({ navigation }) {
+  const { isAdmin } = useAuth();
   const [busca, setBusca] = useState('');
   const { dados: itens, carregando, erro } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
 
@@ -20,6 +23,9 @@ export default function ItensScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <SearchInput placeholder="Buscar item ou categoria..." value={busca} onChangeText={setBusca} />
+      {isAdmin && (
+        <Button label="Novo item" onPress={() => navigation.navigate('ItemForm')} style={styles.novo} />
+      )}
 
       <FlatList
         data={itensFiltrados}
@@ -51,4 +57,5 @@ export default function ItensScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f5f5f5' },
   listContent: { padding: 10 },
+  novo: { margin: 10, marginBottom: 0 },
 });
