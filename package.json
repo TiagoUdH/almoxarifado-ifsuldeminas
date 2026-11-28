@@ -30,5 +30,8 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed.js",
     "deploy:firestore": "pnpm dlx firebase-tools deploy --only firestore"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "firebase-admin": "^14.5.1"
+  }
 }

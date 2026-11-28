@@ -14,9 +14,12 @@
  * É idempotente: usa IDs fixos (seed-*) e pode ser executado mais de uma vez.
  * ADMIN_PASSWORD só é necessário se o usuário ainda não existir no Auth.
  */
-let admin;
+let initializeApp, applicationDefault, getAuth, getFirestore, Timestamp;
 try {
-  admin = require('firebase-admin');
+  // firebase-admin 12+ usa a API modular (o namespace `admin.*` não existe mais).
+  ({ initializeApp, applicationDefault } = require('firebase-admin/app'));
+  ({ getAuth } = require('firebase-admin/auth'));
+  ({ getFirestore, Timestamp } = require('firebase-admin/firestore'));
 } catch (erro) {
   console.error('Dependência ausente. Instale com: pnpm add -D firebase-admin');
   process.exit(1);
@@ -48,13 +51,12 @@ if (!confirmado) {
   process.exit(1);
 }
 
-admin.initializeApp({
+initializeApp({
   projectId,
-  ...(usandoEmulador ? {} : { credential: admin.credential.applicationDefault() }),
+  ...(usandoEmulador ? {} : { credential: applicationDefault() }),
 });
-const db = admin.firestore();
-const auth = admin.auth();
-const { Timestamp } = admin.firestore;
+const db = getFirestore();
+const auth = getAuth();
 
 const ITENS = [
   { id: 'seed-item-1', nome: 'Papel A4', categoria: 'Papelaria', quantidade: 150, unidade: 'resmas', minimo: 20 },
