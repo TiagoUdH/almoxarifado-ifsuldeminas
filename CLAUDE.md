@@ -10,8 +10,8 @@ Almoxarifado (warehouse/inventory) mobile app for IF Sul de Minas, built with Ex
 
 ## Commands
 
-- `npm start` — start the Expo dev server
-- `npm run android` / `npm run ios` / `npm run web` — start targeting a platform
+- `pnpm start` — start the Expo dev server
+- `pnpm android` / `pnpm ios` / `pnpm web` — start targeting a platform
 
 There is no test runner, linter, or build script configured.
 
