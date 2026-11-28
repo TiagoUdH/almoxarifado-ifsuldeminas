@@ -1,39 +1,85 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import FormField from '../components/FormField';
+import ItemPicker from '../components/ItemPicker';
 import Button from '../components/Button';
+import { useAuth } from '../context/AuthContext';
+import { useObservado } from '../hooks/useObservado';
+import { observarItens } from '../services/itens';
+import { registrarMovimentacao } from '../services/movimentacoes';
+import { mensagemErro } from '../services/doc';
+import { parseDataBR, parseNumero } from '../utils/data';
 
-export default function EntradaScreen() {
-  const [item, setItem] = useState('');
+export default function EntradaScreen({ route, navigation }) {
+  const { usuario, perfil } = useAuth();
+  const { dados: itens } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
+
+  const [itemId, setItemId] = useState(null);
   const [quantidade, setQuantidade] = useState('');
-  const [unidade, setUnidade] = useState('');
   const [fornecedor, setFornecedor] = useState('');
   const [notaFiscal, setNotaFiscal] = useState('');
   const [dataEntrada, setDataEntrada] = useState('');
   const [observacoes, setObservacoes] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  const handleRegistrar = () => {
-    Alert.alert('Entrada Registrada', 'A entrada de material foi registrada com sucesso!');
-    setItem('');
+  // Item pré-selecionado vindo de ItemDetalhe.
+  const itemIdParam = route.params?.itemId;
+  useEffect(() => {
+    if (itemIdParam) {
+      setItemId(itemIdParam);
+      navigation.setParams({ itemId: undefined });
+    }
+  }, [itemIdParam, navigation]);
+
+  const item = (itens || []).find(i => i.id === itemId) || null;
+
+  const limpar = () => {
+    setItemId(null);
     setQuantidade('');
-    setUnidade('');
     setFornecedor('');
     setNotaFiscal('');
     setDataEntrada('');
     setObservacoes('');
   };
 
+  const handleRegistrar = async () => {
+    const qtd = parseNumero(quantidade);
+    if (!item) return Alert.alert('Atenção', 'Selecione o item.');
+    if (!Number.isFinite(qtd) || qtd <= 0) return Alert.alert('Atenção', 'Informe uma quantidade maior que zero.');
+
+    let dataMovimento = new Date();
+    if (dataEntrada.trim()) {
+      dataMovimento = parseDataBR(dataEntrada);
+      if (!dataMovimento) return Alert.alert('Atenção', 'Data inválida. Use o formato DD/MM/AAAA.');
+    }
+
+    setEnviando(true);
+    try {
+      await registrarMovimentacao({
+        tipo: 'entrada',
+        itemId: item.id,
+        quantidade: qtd,
+        usuario: { uid: usuario.uid, nome: perfil.nome },
+        dataMovimento,
+        fornecedor,
+        notaFiscal,
+        observacoes,
+      });
+      Alert.alert('Entrada Registrada', 'A entrada de material foi registrada com sucesso!');
+      limpar();
+    } catch (erro) {
+      Alert.alert('Não foi possível registrar', mensagemErro(erro));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.form}>
         <Text style={styles.title}>Registrar Entrada de Material</Text>
 
-        <FormField
-          label="Item / Material"
-          placeholder="Ex: Papel A4, Toner HP..."
-          value={item}
-          onChangeText={setItem}
-        />
+        <ItemPicker itens={itens} valor={item} onSelecionar={i => setItemId(i.id)} />
 
         <View style={styles.row}>
           <FormField
@@ -47,9 +93,9 @@ export default function EntradaScreen() {
           <FormField
             label="Unidade"
             style={{ flex: 1, marginLeft: 10 }}
-            placeholder="un, kg, L..."
-            value={unidade}
-            onChangeText={setUnidade}
+            placeholder="Selecione o item"
+            value={item?.unidade || ''}
+            editable={false}
           />
         </View>
 
@@ -69,7 +115,8 @@ export default function EntradaScreen() {
 
         <FormField
           label="Data de Entrada"
-          placeholder="DD/MM/AAAA"
+          placeholder="DD/MM/AAAA (vazio = hoje)"
+          keyboardType="numbers-and-punctuation"
           value={dataEntrada}
           onChangeText={setDataEntrada}
         />
@@ -83,7 +130,7 @@ export default function EntradaScreen() {
           onChangeText={setObservacoes}
         />
 
-        <Button label="Registrar Entrada" onPress={handleRegistrar} style={{ marginTop: 10 }} />
+        <Button label="Registrar Entrada" onPress={handleRegistrar} loading={enviando} style={{ marginTop: 10 }} />
       </View>
     </ScrollView>
   );

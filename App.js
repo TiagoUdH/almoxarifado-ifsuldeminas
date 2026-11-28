@@ -11,6 +11,7 @@ import SaidaScreen from './src/screens/SaidaScreen';
 import HistoricoScreen from './src/screens/HistoricoScreen';
 import PerfilScreen from './src/screens/PerfilScreen';
 import ItemDetalheScreen from './src/screens/ItemDetalheScreen';
+import AlterarSenhaScreen from './src/screens/AlterarSenhaScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import SemAcessoScreen from './src/screens/SemAcessoScreen';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -109,6 +110,11 @@ function Routes() {
             name="ItemDetalhe"
             component={ItemDetalheScreen}
             options={{ title: 'Detalhes do Item' }}
+          />
+          <Stack.Screen
+            name="AlterarSenha"
+            component={AlterarSenhaScreen}
+            options={{ title: 'Alterar Senha' }}
           />
         </>
       )}

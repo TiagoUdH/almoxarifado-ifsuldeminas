@@ -1,37 +1,47 @@
 import React from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
 import Avatar from '../components/Avatar';
 import InfoRow from '../components/InfoRow';
 import MenuItem from '../components/MenuItem';
 import Button from '../components/Button';
+import { useAuth } from '../context/AuthContext';
+import { iniciais, ROTULO_PAPEL } from '../utils/texto';
 
-export default function PerfilScreen() {
+export default function PerfilScreen({ navigation }) {
+  const { perfil, usuario, sair } = useAuth();
+
   const handleLogout = () => {
-    Alert.alert('Sair', 'Deseja realmente sair do sistema?');
+    Alert.alert('Sair', 'Deseja realmente sair do sistema?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Sair', style: 'destructive', onPress: () => sair() },
+    ]);
   };
 
+  const linha = { paddingVertical: 8 };
+
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Avatar initials="AS" />
-        <Text style={styles.nome}>Administrador do Sistema</Text>
-        <Text style={styles.email}>admin@muz.ifsuldeminas.edu.br</Text>
+        <Avatar initials={iniciais(perfil?.nome)} />
+        <Text style={styles.nome}>{perfil?.nome}</Text>
+        <Text style={styles.email}>{perfil?.email || usuario?.email}</Text>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Informações do Usuário</Text>
         <View style={styles.infoCard}>
-          <InfoRow label="Nome:" value="Administrador" style={{ paddingVertical: 8 }} />
-          <InfoRow label="Matrícula:" value="123456" style={{ paddingVertical: 8 }} />
-          <InfoRow label="Cargo:" value="Almoxarife" style={{ paddingVertical: 8 }} />
-          <InfoRow label="Campus:" value="Muz" style={{ paddingVertical: 8 }} />
+          <InfoRow label="Nome:" value={perfil?.nome || '—'} style={linha} />
+          <InfoRow label="Matrícula:" value={perfil?.matricula || '—'} style={linha} />
+          <InfoRow label="Cargo:" value={perfil?.cargo || '—'} style={linha} />
+          <InfoRow label="Campus:" value={perfil?.campus || '—'} style={linha} />
+          <InfoRow label="Acesso:" value={ROTULO_PAPEL[perfil?.papel] || '—'} style={linha} />
         </View>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
         <MenuItem icon="🔔" label="Notificações" />
-        <MenuItem icon="🔒" label="Alterar Senha" />
+        <MenuItem icon="🔒" label="Alterar Senha" onPress={() => navigation.navigate('AlterarSenha')} />
         <MenuItem icon="📱" label="Sobre o App" />
         <MenuItem icon="❓" label="Ajuda" />
       </View>
@@ -39,7 +49,7 @@ export default function PerfilScreen() {
       <Button label="Sair do Sistema" variant="danger" onPress={handleLogout} style={{ margin: 15, borderRadius: 10 }} />
 
       <Text style={styles.versao}>Versão 1.0.0</Text>
-    </View>
+    </ScrollView>
   );
 }
 
