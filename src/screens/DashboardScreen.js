@@ -16,7 +16,7 @@ export default function DashboardScreen({ navigation }) {
   const { usuario } = useAuth();
   const [resumo, setResumo] = useState(null);
   const { dados: alertas } = useObservado((cb, onErr) => observarAlertas(cb, onErr), []);
-  const naoLidos = (alertas || []).filter(a => !(a.lidoPor || []).includes(usuario.uid)).length;
+  const naoLidos = (alertas || []).filter(a => !(a.lidoPor || []).includes(usuario?.uid)).length;
   const { dados: ultimas } = useObservado(
     (cb, onErr) => observarMovimentacoes(cb, onErr, { limite: 3 }),
     []

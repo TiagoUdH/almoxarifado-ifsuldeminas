@@ -11,7 +11,7 @@ export default function AlertasScreen({ navigation }) {
   const { dados: alertas, carregando, erro } = useObservado((cb, onErr) => observarAlertas(cb, onErr), []);
 
   const abrir = alerta => {
-    if (!(alerta.lidoPor || []).includes(usuario.uid)) {
+    if (usuario && !(alerta.lidoPor || []).includes(usuario.uid)) {
       marcarAlertaComoLido(alerta.id, usuario.uid).catch(() => {});
     }
     navigation.navigate('ItemDetalhe', { itemId: alerta.itemId });
@@ -27,7 +27,7 @@ export default function AlertasScreen({ navigation }) {
           <Estado carregando={carregando} erro={erro} vazio={!carregando && !erro} mensagemVazio="Nenhum alerta de estoque." />
         }
         renderItem={({ item: a }) => {
-          const lido = (a.lidoPor || []).includes(usuario.uid);
+          const lido = (a.lidoPor || []).includes(usuario?.uid);
           return (
             <TouchableOpacity style={[styles.card, !lido && styles.naoLido]} onPress={() => abrir(a)}>
               <Text style={styles.titulo}>{a.itemNome}</Text>

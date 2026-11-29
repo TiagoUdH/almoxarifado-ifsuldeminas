@@ -24,7 +24,7 @@ export default function UsuariosScreen({ navigation }) {
   };
 
   const abrirAcoes = u => {
-    if (u.id === usuario.uid) {
+    if (u.id === usuario?.uid) {
       return alerta('Atenção', 'Você não pode alterar o próprio acesso.');
     }
     const outroPapel = u.papel === 'admin' ? 'almoxarife' : 'admin';
