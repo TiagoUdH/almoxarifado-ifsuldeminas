@@ -2,36 +2,43 @@ import React, { useState } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import SearchInput from '../components/SearchInput';
 import ItemCard from '../components/ItemCard';
+import Estado from '../components/Estado';
+import Button from '../components/Button';
+import { useAuth } from '../context/AuthContext';
 import { getStatusEstoque } from '../utils/estoque';
-
-const itensMock = [
-  { id: '1', nome: 'Papel A4', categoria: 'Papelaria', quantidade: 150, unidade: 'resmas', minimo: 20 },
-  { id: '2', nome: 'Toner HP 83A', categoria: 'Informática', quantidade: 8, unidade: 'unidades', minimo: 5 },
-  { id: '3', nome: 'Caneta Esferográfica Azul', categoria: 'Papelaria', quantidade: 200, unidade: 'unidades', minimo: 50 },
-  { id: '4', nome: 'Grampeador', categoria: 'Papelaria', quantidade: 3, unidade: 'unidades', minimo: 5 },
-  { id: '5', nome: 'Cabo de Rede Cat5e', categoria: 'Informática', quantidade: 50, unidade: 'metros', minimo: 20 },
-  { id: '6', nome: 'Lâmpada LED 9W', categoria: 'Elétrica', quantidade: 12, unidade: 'unidades', minimo: 10 },
-  { id: '7', nome: 'Álcool 70%', categoria: 'Limpeza', quantidade: 25, unidade: 'litros', minimo: 10 },
-  { id: '8', nome: 'Café 500g', categoria: 'Copa', quantidade: 15, unidade: 'pacotes', minimo: 5 },
-];
+import { observarItens } from '../services/itens';
+import { useObservado } from '../hooks/useObservado';
 
 export default function ItensScreen({ navigation }) {
+  const { isAdmin } = useAuth();
   const [busca, setBusca] = useState('');
-  const [itens] = useState(itensMock);
+  const { dados: itens, carregando, erro } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
 
-  const itensFiltrados = itens.filter(item =>
-    item.nome.toLowerCase().includes(busca.toLowerCase()) ||
-    item.categoria.toLowerCase().includes(busca.toLowerCase())
+  const termo = busca.toLowerCase();
+  const itensFiltrados = (itens || []).filter(item =>
+    item.nome.toLowerCase().includes(termo) ||
+    item.categoria.toLowerCase().includes(termo)
   );
 
   return (
     <View style={styles.container}>
       <SearchInput placeholder="Buscar item ou categoria..." value={busca} onChangeText={setBusca} />
+      {isAdmin && (
+        <Button label="Novo item" onPress={() => navigation.navigate('ItemForm')} style={styles.novo} />
+      )}
 
       <FlatList
         data={itensFiltrados}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <Estado
+            carregando={carregando}
+            erro={erro}
+            vazio={!carregando && !erro}
+            mensagemVazio={busca ? 'Nenhum item encontrado.' : 'Nenhum item cadastrado.'}
+          />
+        }
         renderItem={({ item }) => (
           <ItemCard
             nome={item.nome}
@@ -39,7 +46,7 @@ export default function ItensScreen({ navigation }) {
             quantidade={item.quantidade}
             unidade={item.unidade}
             status={getStatusEstoque(item.quantidade, item.minimo, true)}
-            onPress={() => navigation.navigate('ItemDetalhe', { item })}
+            onPress={() => navigation.navigate('ItemDetalhe', { itemId: item.id })}
           />
         )}
       />
@@ -50,4 +57,5 @@ export default function ItensScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f5f5f5' },
   listContent: { padding: 10 },
+  novo: { margin: 10, marginBottom: 0 },
 });

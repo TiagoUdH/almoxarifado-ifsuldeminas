@@ -11,3 +11,5 @@ export { default as FilterTabs } from './FilterTabs';
 export { default as HistoricoCard } from './HistoricoCard';
 export { default as ItemCard } from './ItemCard';
 export { default as SearchInput } from './SearchInput';
+export { default as Estado } from './Estado';
+export { default as ItemPicker } from './ItemPicker';

@@ -1,0 +1,174 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    function docUsuario() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    // Usuário autenticado, com perfil em users/{uid} e ativo.
+    function ativo() {
+      return logado() && exists(docUsuario()) && get(docUsuario()).data.ativo == true;
+    }
+
+    function admin() {
+      return ativo() && get(docUsuario()).data.papel == 'admin';
+    }
+
+    function campos(novo, antigo) {
+      return novo.diff(antigo).affectedKeys();
+    }
+
+    // Item fica com estoque baixo quando quantidade <= mínimo (ver src/utils/estoque.js).
+    function estoqueBaixoCorreto(dados) {
+      return dados.estoqueBaixo == (dados.quantidade <= dados.minimo);
+    }
+
+    // ---------- users ----------
+
+    match /users/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || admin());
+
+      allow create, update, delete: if admin();
+
+      // O próprio usuário só pode atualizar o token de push.
+      allow update: if logado()
+        && request.auth.uid == uid
+        && campos(request.resource.data, resource.data).hasOnly(['pushToken']);
+    }
+
+    // ---------- categorias ----------
+
+    match /categorias/{id} {
+      allow read: if ativo();
+      allow write: if admin();
+    }
+
+    // ---------- itens ----------
+
+    match /itens/{id} {
+      allow read: if ativo();
+
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly([
+          'nome', 'nomeLower', 'categoria', 'quantidade', 'unidade', 'minimo',
+          'estoqueBaixo', 'ativo', 'criadoEm', 'atualizadoEm', 'ultimaMovimentacaoId'
+        ])
+        && request.resource.data.keys().hasAll([
+          'nome', 'nomeLower', 'categoria', 'quantidade', 'unidade', 'minimo',
+          'estoqueBaixo', 'ativo', 'criadoEm', 'atualizadoEm'
+        ])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nomeLower == request.resource.data.nome.lower()
+        && request.resource.data.categoria is string
+        && request.resource.data.unidade is string
+        && request.resource.data.quantidade is number
+        && request.resource.data.quantidade >= 0
+        && request.resource.data.minimo is number
+        && request.resource.data.minimo >= 0
+        && request.resource.data.ativo is bool
+        && estoqueBaixoCorreto(request.resource.data);
+
+      // Admin edita cadastro; a quantidade só muda por movimentação.
+      allow update: if admin()
+        && campos(request.resource.data, resource.data).hasOnly([
+          'nome', 'nomeLower', 'categoria', 'unidade', 'minimo', 'estoqueBaixo',
+          'ativo', 'atualizadoEm'
+        ])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nomeLower == request.resource.data.nome.lower()
+        && request.resource.data.minimo is number
+        && request.resource.data.minimo >= 0
+        && estoqueBaixoCorreto(request.resource.data);
+
+      // Qualquer usuário ativo altera o saldo, mas só junto de uma movimentação
+      // criada na mesma transação e com variação coerente.
+      allow update: if ativo()
+        && campos(request.resource.data, resource.data).hasOnly([
+          'quantidade', 'estoqueBaixo', 'atualizadoEm', 'ultimaMovimentacaoId'
+        ])
+        && request.resource.data.ultimaMovimentacaoId is string
+        && request.resource.data.ultimaMovimentacaoId != resource.data.get('ultimaMovimentacaoId', null)
+        && request.resource.data.quantidade is number
+        && request.resource.data.quantidade >= 0
+        && estoqueBaixoCorreto(request.resource.data)
+        && movimentacaoCoerente(id);
+
+      allow delete: if false; // use ativo = false
+    }
+
+    // Movimentação (após a escrita) que justifica a mudança de saldo do item.
+    function movimentacaoCoerente(itemId) {
+      let movId = request.resource.data.ultimaMovimentacaoId;
+      let mov = getAfter(/databases/$(database)/documents/movimentacoes/$(movId)).data;
+      return mov.itemId == itemId
+        && mov.criadoEm == request.time
+        && ((mov.tipo == 'entrada'
+              && request.resource.data.quantidade == resource.data.quantidade + mov.quantidade)
+            || (mov.tipo == 'saida'
+              && request.resource.data.quantidade == resource.data.quantidade - mov.quantidade));
+    }
+
+    // ---------- movimentacoes (imutáveis) ----------
+
+    match /movimentacoes/{id} {
+      allow read: if ativo();
+
+      allow create: if ativo()
+        && request.resource.data.keys().hasOnly([
+          'tipo', 'itemId', 'itemNome', 'quantidade', 'unidade', 'responsavelUid',
+          'responsavelNome', 'solicitante', 'setor', 'fornecedor', 'notaFiscal',
+          'finalidade', 'observacoes', 'dataMovimento', 'criadoEm'
+        ])
+        && request.resource.data.keys().hasAll([
+          'tipo', 'itemId', 'itemNome', 'quantidade', 'unidade', 'responsavelUid',
+          'responsavelNome', 'dataMovimento', 'criadoEm'
+        ])
+        && request.resource.data.tipo in ['entrada', 'saida']
+        && request.resource.data.quantidade is number
+        && request.resource.data.quantidade > 0
+        && request.resource.data.responsavelUid == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.dataMovimento is timestamp
+        // O item precisa ter sido atualizado por esta mesma movimentação.
+        && getAfter(/databases/$(database)/documents/itens/$(request.resource.data.itemId))
+             .data.ultimaMovimentacaoId == id;
+
+      allow update, delete: if false;
+    }
+
+    // ---------- alertas ----------
+
+    match /alertas/{id} {
+      allow read: if ativo();
+
+      allow create: if ativo()
+        && request.resource.data.keys().hasOnly([
+          'itemId', 'itemNome', 'quantidade', 'minimo', 'criadoEm', 'lidoPor'
+        ])
+        && request.resource.data.keys().hasAll([
+          'itemId', 'itemNome', 'quantidade', 'minimo', 'criadoEm', 'lidoPor'
+        ])
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.lidoPor.size() == 0
+        && getAfter(/databases/$(database)/documents/itens/$(request.resource.data.itemId))
+             .data.estoqueBaixo == true;
+
+      // Marcar como lido: só adiciona o próprio uid.
+      allow update: if ativo()
+        && campos(request.resource.data, resource.data).hasOnly(['lidoPor'])
+        && request.resource.data.lidoPor.hasOnly(resource.data.lidoPor.concat([request.auth.uid]));
+
+      allow delete: if false;
+    }
+  }
+}

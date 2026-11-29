@@ -2,7 +2,8 @@ import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Text } from 'react-native';
+import { useEffect } from 'react';
+import { Text, View, ActivityIndicator } from 'react-native';
 
 import DashboardScreen from './src/screens/DashboardScreen';
 import ItensScreen from './src/screens/ItensScreen';
@@ -11,6 +12,17 @@ import SaidaScreen from './src/screens/SaidaScreen';
 import HistoricoScreen from './src/screens/HistoricoScreen';
 import PerfilScreen from './src/screens/PerfilScreen';
 import ItemDetalheScreen from './src/screens/ItemDetalheScreen';
+import AlterarSenhaScreen from './src/screens/AlterarSenhaScreen';
+import ItemFormScreen from './src/screens/ItemFormScreen';
+import UsuariosScreen from './src/screens/UsuariosScreen';
+import UsuarioFormScreen from './src/screens/UsuarioFormScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import SemAcessoScreen from './src/screens/SemAcessoScreen';
+import AlertasScreen from './src/screens/AlertasScreen';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { configurarNotificacoes, inicializarNotificacoes, escutarNovosAlertas } from './src/services/notificacoes';
+
+configurarNotificacoes();
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -78,22 +90,64 @@ function MainTabs() {
   );
 }
 
+function Routes() {
+  const { usuario, temAcesso, carregando } = useAuth();
+
+  // Com acesso liberado, escuta alertas de estoque baixo criados por outros dispositivos.
+  useEffect(() => {
+    if (!temAcesso) return undefined;
+    inicializarNotificacoes().catch(() => {});
+    return escutarNovosAlertas();
+  }, [temAcesso]);
+
+  if (carregando) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f5f5' }}>
+        <ActivityIndicator size="large" color="#1E90FF" />
+      </View>
+    );
+  }
+
+  return (
+    <Stack.Navigator>
+      {!usuario ? (
+        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+      ) : !temAcesso ? (
+        <Stack.Screen name="SemAcesso" component={SemAcessoScreen} options={{ headerShown: false }} />
+      ) : (
+        <>
+          <Stack.Screen
+            name="Main"
+            component={MainTabs}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="ItemDetalhe"
+            component={ItemDetalheScreen}
+            options={{ title: 'Detalhes do Item' }}
+          />
+          <Stack.Screen
+            name="AlterarSenha"
+            component={AlterarSenhaScreen}
+            options={{ title: 'Alterar Senha' }}
+          />
+          <Stack.Screen name="Alertas" component={AlertasScreen} options={{ title: 'Alertas de Estoque' }} />
+          <Stack.Screen name="ItemForm" component={ItemFormScreen} options={{ title: 'Item' }} />
+          <Stack.Screen name="Usuarios" component={UsuariosScreen} options={{ title: 'Usuários' }} />
+          <Stack.Screen name="UsuarioForm" component={UsuarioFormScreen} options={{ title: 'Novo Usuário' }} />
+        </>
+      )}
+    </Stack.Navigator>
+  );
+}
+
 export default function App() {
   return (
-    <NavigationContainer>
-      <StatusBar style="light" />
-      <Stack.Navigator>
-        <Stack.Screen
-          name="Main"
-          component={MainTabs}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="ItemDetalhe"
-          component={ItemDetalheScreen}
-          options={{ title: 'Detalhes do Item' }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <AuthProvider>
+      <NavigationContainer>
+        <StatusBar style="light" />
+        <Routes />
+      </NavigationContainer>
+    </AuthProvider>
   );
 }
