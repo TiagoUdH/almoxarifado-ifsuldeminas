@@ -51,3 +51,6 @@ serviceAccount*.json
 
 # Playwright MCP
 .playwright-mcp/
+
+# builds Android
+*.apk
