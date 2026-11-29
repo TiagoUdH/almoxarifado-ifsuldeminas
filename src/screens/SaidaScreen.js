@@ -11,6 +11,7 @@ import { registrarMovimentacao } from '../services/movimentacoes';
 import { mensagemErro } from '../services/doc';
 import { parseDataBR, parseNumero } from '../utils/data';
 
+// Formulário de saída de material, validando o saldo disponível.
 export default function SaidaScreen({ route, navigation }) {
   const { usuario, perfil } = useAuth();
   const { dados: itens } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
@@ -33,8 +34,10 @@ export default function SaidaScreen({ route, navigation }) {
     }
   }, [itemIdParam, navigation]);
 
+  // Item selecionado, se houver.
   const item = (itens || []).find(i => i.id === itemId) || null;
 
+  // Restaura o formulário ao estado inicial.
   const limpar = () => {
     setItemId(null);
     setQuantidade('');
@@ -45,6 +48,7 @@ export default function SaidaScreen({ route, navigation }) {
     setObservacoes('');
   };
 
+  // Valida os dados e registra a saída do item selecionado.
   const handleRegistrar = async () => {
     const qtd = parseNumero(quantidade);
     if (!item) return alerta('Atenção', 'Selecione o item.');

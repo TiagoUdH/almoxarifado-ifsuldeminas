@@ -26,6 +26,7 @@ import DialogoHost from './src/components/DialogoHost';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { configurarNotificacoes, inicializarNotificacoes, escutarNovosAlertas } from './src/services/notificacoes';
 
+// Define como as notificações são exibidas ao iniciar o app.
 configurarNotificacoes();
 
 // URLs na web (deep links e botão voltar do navegador). No celular o React Navigation segue sem linking.
@@ -59,9 +60,12 @@ const linking = {
   },
 };
 
+// Navegador em pilha raiz: login, abas principais e telas de detalhe.
 const Stack = createStackNavigator();
+// Navegador de abas inferiores da área logada.
 const Tab = createBottomTabNavigator();
 
+// Abas principais: início, itens, entrada, saída, histórico e perfil.
 function MainTabs() {
   return (
     <Tab.Navigator
@@ -125,6 +129,7 @@ function MainTabs() {
   );
 }
 
+// Escolhe as telas conforme a autenticação: login, sem acesso ou área logada.
 function Routes() {
   const { usuario, temAcesso, carregando } = useAuth();
 
@@ -135,6 +140,7 @@ function Routes() {
     return escutarNovosAlertas();
   }, [temAcesso]);
 
+  // Aguarda o estado de autenticação antes de decidir qual tela exibir.
   if (carregando) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f5f5' }}>
@@ -179,6 +185,7 @@ function Routes() {
   );
 }
 
+// Componente raiz: provedores de autenticação e navegação e host de diálogos.
 export default function App() {
   return (
     <AuthProvider>

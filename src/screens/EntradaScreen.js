@@ -11,6 +11,7 @@ import { registrarMovimentacao, registrarEntradaNovoItem } from '../services/mov
 import { mensagemErro } from '../services/doc';
 import { parseDataBR, parseNumero } from '../utils/data';
 
+// Formulário de entrada de material, com cadastro de item novo para admin.
 export default function EntradaScreen({ route, navigation }) {
   const { usuario, perfil, isAdmin } = useAuth();
   const { dados: itens } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
@@ -39,8 +40,10 @@ export default function EntradaScreen({ route, navigation }) {
     }
   }, [itemIdParam, navigation]);
 
+  // Item existente selecionado, se houver.
   const item = (itens || []).find(i => i.id === itemId) || null;
 
+  // Restaura o formulário ao estado inicial.
   const limpar = () => {
     setItemId(null);
     setNovoNome(null);
@@ -54,6 +57,7 @@ export default function EntradaScreen({ route, navigation }) {
     setObservacoes('');
   };
 
+  // Valida os dados e registra a entrada, criando o item antes quando for novo.
   const handleRegistrar = async () => {
     const qtd = parseNumero(quantidade);
     if (!item && !novoNome) return alerta('Atenção', 'Selecione um item ou digite o nome de um item novo.');

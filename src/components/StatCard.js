@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
+// Card com um número e sua legenda, usado nos contadores do início.
 export default function StatCard({ number, label }) {
   return (
     <View style={styles.statCard}>

@@ -1,3 +1,4 @@
+// Completa com zero à esquerda até 2 dígitos.
 const pad = n => String(n).padStart(2, '0');
 
 // Aceita Date ou Timestamp do Firestore.
@@ -17,12 +18,14 @@ export function parseDataBR(texto) {
   return valida ? data : null;
 }
 
+// Formata como DD/MM/AAAA.
 export function formatarDataBR(valor) {
   const d = paraDate(valor);
   if (!d) return '';
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
+// Formata como HH:MM.
 export function formatarHora(valor) {
   const d = paraDate(valor);
   if (!d) return '';
@@ -36,6 +39,7 @@ export function formatarDataHora(valor) {
   return `${formatarDataBR(d)} ${formatarHora(d)}`;
 }
 
+// Retorna o início (00:00) do dia informado; o padrão é hoje.
 export function inicioDoDia(base = new Date()) {
   return new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, 0, 0, 0);
 }

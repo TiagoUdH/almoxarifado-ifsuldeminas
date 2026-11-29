@@ -26,18 +26,22 @@ import {
 import { app, auth, db } from './firebase';
 import { docParaObjeto } from './doc';
 
+// Notifica mudanças no login do Firebase Auth; retorna a função que cancela.
 export function observarAutenticacao(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
+// Entra com e-mail e senha.
 export function login(email, senha) {
   return signInWithEmailAndPassword(auth, email.trim(), senha);
 }
 
+// Encerra a sessão atual.
 export function logout() {
   return signOut(auth);
 }
 
+// Reautentica com a senha atual e define a nova senha.
 export async function alterarSenha(senhaAtual, novaSenha) {
   const usuario = auth.currentUser;
   if (!usuario?.email) throw new Error('Nenhum usuário autenticado.');
@@ -61,8 +65,7 @@ export function observarUsuarios(callback, onError) {
   return onSnapshot(q, snap => callback(snap.docs.map(docParaObjeto)), onError);
 }
 
-// Somente admin. Cria no Auth usando um app secundário (para não derrubar a sessão do admin)
-// e depois grava o perfil em users/{uid}.
+// Auth de um app secundário, em memória, para criar contas sem encerrar a sessão do admin.
 function authSecundario() {
   const existente = getApps().find(a => a.name === 'secundario');
   if (existente) return getAuth(existente);
@@ -75,6 +78,7 @@ function authSecundario() {
   return authSec;
 }
 
+// Somente admin. Cria a conta no Auth e grava o perfil em users/{uid}.
 export async function criarUsuario({ email, senha, nome, matricula, cargo, campus, papel }) {
   const authSec = authSecundario();
   const cred = await createUserWithEmailAndPassword(authSec, email.trim(), senha);
@@ -104,6 +108,7 @@ export function atualizarUsuario(uid, campos) {
   return updateDoc(doc(db, 'users', uid), campos);
 }
 
+// Traduz códigos de erro do Firebase Auth para mensagens em português.
 export function mensagemErroAuth(erro) {
   switch (erro?.code) {
     case 'auth/invalid-email':

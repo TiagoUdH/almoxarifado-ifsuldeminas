@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 
-/**
- * Campo de item que permite digitar OU selecionar.
- * - Digitando, mostra itens existentes que combinam com o texto (toque para selecionar).
- * - Se o texto não bate com nenhum item e `onNovoItem` foi informado, oferece cadastrar um item novo.
- * Estado selecionado: `valor` (item existente) ou `novoNome` (item a ser criado).
- */
+// Campo de item que permite digitar ou selecionar um item existente.
+// Se o nome digitado não existe e `onNovoItem` foi informado, oferece cadastrar um item novo.
+// Seleção atual: `valor` (item existente) ou `novoNome` (item a criar).
 export default function ItemCombobox({
   label = 'Item / Material',
   itens,
@@ -22,23 +19,28 @@ export default function ItemCombobox({
 
   const selecionado = valor || novoNome;
   const termo = texto.trim().toLowerCase();
+  // Até 6 itens cujo nome ou categoria contém o texto digitado.
   const sugestoes = (itens || [])
     .filter(i => !termo || i.nome.toLowerCase().includes(termo) || i.categoria.toLowerCase().includes(termo))
     .slice(0, 6);
+  // Indica se o texto digitado coincide com o nome de um item existente.
   const exato = (itens || []).some(i => i.nome.toLowerCase() === termo);
   const mostrarLista = foco || !!termo;
 
+  // Seleciona um item existente e limpa o texto digitado.
   const escolher = item => {
     setTexto('');
     onSelecionarItem(item);
   };
 
+  // Define o texto digitado como nome de um item novo.
   const criar = () => {
     const nome = texto.trim();
     setTexto('');
     onNovoItem(nome);
   };
 
+  // Com seleção feita, exibe o resumo e a opção de trocar.
   if (selecionado) {
     return (
       <View style={[styles.field, style]}>

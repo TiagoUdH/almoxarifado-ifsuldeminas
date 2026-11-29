@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
+// Card de uma movimentação no histórico; abre os detalhes ao tocar.
 export default function HistoricoCard({ tipo, item, quantidade, responsavel, setor, data, onPress }) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7} disabled={!onPress}>

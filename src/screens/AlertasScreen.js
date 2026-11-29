@@ -6,10 +6,12 @@ import { useObservado } from '../hooks/useObservado';
 import { observarAlertas, marcarAlertaComoLido } from '../services/notificacoes';
 import { formatarDataHora } from '../utils/data';
 
+// Lista os alertas de estoque baixo; tocar em um alerta o marca como lido e abre o item.
 export default function AlertasScreen({ navigation }) {
   const { usuario } = useAuth();
   const { dados: alertas, carregando, erro } = useObservado((cb, onErr) => observarAlertas(cb, onErr), []);
 
+  // Marca o alerta como lido para o usuário atual e abre o detalhe do item.
   const abrir = alerta => {
     if (usuario && !(alerta.lidoPor || []).includes(usuario.uid)) {
       marcarAlertaComoLido(alerta.id, usuario.uid).catch(() => {});

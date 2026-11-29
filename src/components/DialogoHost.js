@@ -3,12 +3,14 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { registrarHostDialogo } from '../utils/dialogo';
 
 // Montado uma vez em App.js; só é usado na web (ver src/utils/dialogo.js).
+// Modal que exibe os diálogos da web, em fila, um por vez.
 export default function DialogoHost() {
   const [fila, setFila] = useState([]);
 
   useEffect(() => registrarHostDialogo(d => setFila(f => [...f, d])), []);
 
   const atual = fila[0];
+  // Remove o diálogo atual da fila e executa a ação do botão.
   const fechar = botao => {
     setFila(f => f.slice(1));
     botao.onPress?.();

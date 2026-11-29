@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
 
-// Autenticado no Firebase, mas sem perfil em users/{uid} ou com perfil desativado.
+// Exibida quando a conta está autenticada, mas sem perfil em users/{uid} ou com perfil desativado.
+// Permite apenas sair.
 export default function SemAcessoScreen() {
   const { perfil, sair } = useAuth();
   const motivo = perfil

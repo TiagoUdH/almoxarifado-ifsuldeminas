@@ -7,12 +7,14 @@ import { observarMovimentacoes } from '../services/movimentacoes';
 import { useObservado } from '../hooks/useObservado';
 import { formatarDataHora } from '../utils/data';
 
+// Opções do filtro por tipo de movimentação.
 const FILTRO_OPTIONS = [
   { value: 'todos', label: 'Todos' },
   { value: 'entrada', label: 'Entradas' },
   { value: 'saida', label: 'Saídas' },
 ];
 
+// Histórico de movimentações com filtro por tipo; tocar em um registro abre os detalhes.
 export default function HistoricoScreen({ navigation }) {
   const [filtro, setFiltro] = useState('todos');
   const { dados: movimentacoes, carregando, erro } = useObservado(

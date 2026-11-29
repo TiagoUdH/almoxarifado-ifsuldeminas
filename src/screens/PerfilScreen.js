@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { iniciais, ROTULO_PAPEL } from '../utils/texto';
 import { notificacoesAtivadas, definirNotificacoes } from '../services/notificacoes';
 
+// Dados do usuário logado, configurações, menus e botão de sair.
 export default function PerfilScreen({ navigation }) {
   const { perfil, usuario, sair, isAdmin } = useAuth();
 
@@ -19,6 +20,7 @@ export default function PerfilScreen({ navigation }) {
     notificacoesAtivadas().then(setNotificacoes);
   }, []);
 
+  // Liga ou desliga as notificações e avisa quando a permissão é negada.
   const handleNotificacoes = async () => {
     const ativas = await definirNotificacoes(!notificacoes);
     setNotificacoes(ativas);
@@ -27,6 +29,7 @@ export default function PerfilScreen({ navigation }) {
     }
   };
 
+  // Pede confirmação antes de encerrar a sessão.
   const handleLogout = () => {
     alerta('Sair', 'Deseja realmente sair do sistema?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -34,6 +37,7 @@ export default function PerfilScreen({ navigation }) {
     ]);
   };
 
+  // Espaçamento vertical aplicado às linhas de informação.
   const linha = { paddingVertical: 8 };
 
   return (

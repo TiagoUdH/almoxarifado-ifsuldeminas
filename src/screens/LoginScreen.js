@@ -5,11 +5,13 @@ import FormField from '../components/FormField';
 import Button from '../components/Button';
 import { login, mensagemErroAuth } from '../services/auth';
 
+// Tela de login por e-mail e senha.
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [enviando, setEnviando] = useState(false);
 
+  // Valida os campos e autentica; em caso de falha, exibe o motivo.
   const handleEntrar = async () => {
     if (!email.trim() || !senha) {
       alerta('Atenção', 'Informe e-mail e senha.');

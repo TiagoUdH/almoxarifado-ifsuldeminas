@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
+// Botões de filtro em linha; destaca a opção selecionada.
 export default function FilterTabs({ options, value, onChange }) {
   return (
     <View style={styles.filtros}>

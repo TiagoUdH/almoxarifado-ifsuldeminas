@@ -1,3 +1,4 @@
+// Reexporta os componentes para permitir importação a partir de um único ponto.
 export { default as StatCard } from './StatCard';
 export { default as QuickActionButton } from './QuickActionButton';
 export { default as MovimentacaoItem } from './MovimentacaoItem';

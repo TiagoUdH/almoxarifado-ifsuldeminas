@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
+// Linha resumida de movimentação, usada no início e no detalhe do item.
 export default function MovimentacaoItem({ tipo, desc, data, descStyle }) {
   return (
     <View style={styles.movimentacaoCard}>

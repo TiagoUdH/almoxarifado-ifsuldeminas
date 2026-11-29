@@ -10,4 +10,5 @@ export function iniciais(nome) {
   return (primeira + ultima).toUpperCase();
 }
 
+// Nome exibido de cada papel de acesso.
 export const ROTULO_PAPEL = { admin: 'Administrador', almoxarife: 'Almoxarife' };

@@ -5,12 +5,14 @@ import FormField from '../components/FormField';
 import Button from '../components/Button';
 import { alterarSenha, mensagemErroAuth } from '../services/auth';
 
+// Formulário para trocar a senha do usuário logado.
 export default function AlterarSenhaScreen({ navigation }) {
   const [atual, setAtual] = useState('');
   const [nova, setNova] = useState('');
   const [confirmacao, setConfirmacao] = useState('');
   const [enviando, setEnviando] = useState(false);
 
+  // Valida os campos e altera a senha; em sucesso, volta à tela anterior.
   const handleSalvar = async () => {
     if (!atual || !nova) return alerta('Atenção', 'Preencha todos os campos.');
     if (nova.length < 6) return alerta('Atenção', 'A nova senha deve ter pelo menos 6 caracteres.');

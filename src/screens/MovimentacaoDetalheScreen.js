@@ -7,6 +7,7 @@ import { observarMovimentacao } from '../services/movimentacoes';
 import { useObservado } from '../hooks/useObservado';
 import { formatarDataBR, formatarDataHora } from '../utils/data';
 
+// Detalhes completos de uma movimentação do histórico.
 export default function MovimentacaoDetalheScreen({ route, navigation }) {
   const { movimentacaoId } = route.params;
   const { dados: mov, carregando, erro } = useObservado(
@@ -22,6 +23,7 @@ export default function MovimentacaoDetalheScreen({ route, navigation }) {
     );
   }
 
+  // Define a cor e os campos exibidos conforme o tipo da movimentação.
   const entrada = mov.tipo === 'entrada';
   // Só mostra os campos que foram preenchidos no registro.
   const campos = entrada

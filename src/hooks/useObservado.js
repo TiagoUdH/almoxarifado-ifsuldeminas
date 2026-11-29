@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 
-/**
- * Assina uma fonte em tempo real (onSnapshot) e devolve { dados, carregando, erro }.
- * `assinar(callback, onError)` deve retornar a função de cancelamento.
- * Reassina quando `deps` mudam.
- */
+// Assina uma fonte em tempo real e devolve { dados, carregando, erro }.
+// `assinar(callback, onError)` deve retornar a função que cancela a assinatura.
+// Assina de novo quando `deps` mudam.
 export function useObservado(assinar, deps = []) {
   const [estado, setEstado] = useState({ dados: null, carregando: true, erro: null });
 

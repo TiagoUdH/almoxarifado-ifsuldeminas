@@ -9,11 +9,13 @@ import { getStatusEstoque } from '../utils/estoque';
 import { observarItens } from '../services/itens';
 import { useObservado } from '../hooks/useObservado';
 
+// Lista de itens com busca por nome ou categoria.
 export default function ItensScreen({ navigation }) {
   const { isAdmin } = useAuth();
   const [busca, setBusca] = useState('');
   const { dados: itens, carregando, erro } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
 
+  // Texto da busca em minúsculas, usado para filtrar a lista.
   const termo = busca.toLowerCase();
   const itensFiltrados = (itens || []).filter(item =>
     item.nome.toLowerCase().includes(termo) ||

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
+// Círculo com as iniciais do usuário.
 export default function Avatar({ initials }) {
   return (
     <View style={styles.avatar}>

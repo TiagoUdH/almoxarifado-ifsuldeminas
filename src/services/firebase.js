@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 
+// Configuração do app web do Firebase, lida das variáveis EXPO_PUBLIC_* do .env.local.
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -18,6 +19,7 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Evita inicializar o app duas vezes, por exemplo em recarga durante o desenvolvimento.
 const jaInicializado = getApps().length > 0;
 export const app = jaInicializado ? getApp() : initializeApp(firebaseConfig);
 
@@ -28,8 +30,10 @@ export const auth = jaInicializado
     ? getAuth(app)
     : initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
 
+// Instância do Firestore.
 export const db = getFirestore(app);
 
+// Em desenvolvimento, aponta Auth e Firestore para os emuladores locais.
 if (!jaInicializado && process.env.EXPO_PUBLIC_USE_EMULATOR === 'true') {
   // Android Emulator: 10.0.2.2; dispositivo físico: IP da máquina na rede local.
   const host = process.env.EXPO_PUBLIC_EMULATOR_HOST || 'localhost';

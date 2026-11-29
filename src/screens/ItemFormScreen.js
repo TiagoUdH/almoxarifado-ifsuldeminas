@@ -50,6 +50,7 @@ export default function ItemFormScreen({ route, navigation }) {
     navigation.setOptions({ title: editando ? 'Editar Item' : 'Novo Item' });
   }, [editando, navigation]);
 
+  // Valida o formulário, cria a categoria se for nova e salva o item (criação ou edição).
   const handleSalvar = async () => {
     const min = parseNumero(minimo);
     const qtd = quantidade.trim() ? parseNumero(quantidade) : 0;
@@ -81,6 +82,7 @@ export default function ItemFormScreen({ route, navigation }) {
     }
   };
 
+  // Confirma e desativa ou reativa o item; itens não são excluídos.
   const handleAtivo = () => {
     const ativar = item.ativo === false;
     alerta(

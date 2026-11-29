@@ -2,6 +2,7 @@ import { collection, query, where, getCountFromServer, Timestamp } from 'firebas
 import { db } from './firebase';
 import { inicioDoDia } from '../utils/data';
 
+// Conta os documentos que atendem às restrições, sem baixá-los.
 async function contar(...restricoes) {
   const snap = await getCountFromServer(query(...restricoes));
   return snap.data().count;

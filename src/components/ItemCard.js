@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import StatusBadge from './StatusBadge';
 
+// Card de item da lista, com nome, categoria, saldo e status do estoque.
 export default function ItemCard({ nome, categoria, quantidade, unidade, status, onPress }) {
   return (
     <TouchableOpacity style={styles.itemCard} onPress={onPress}>

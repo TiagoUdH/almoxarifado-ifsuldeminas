@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 
+// Linha de menu com ícone e texto, usada no perfil.
 export default function MenuItem({ icon, label, onPress }) {
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress}>

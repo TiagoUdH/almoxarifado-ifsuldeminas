@@ -8,10 +8,12 @@ export default function ItemPicker({ label = 'Item / Material', itens, valor, on
   const [busca, setBusca] = useState('');
 
   const termo = busca.toLowerCase();
+  // Itens cujo nome ou categoria contém o texto da busca.
   const filtrados = (itens || []).filter(
     i => i.nome.toLowerCase().includes(termo) || i.categoria.toLowerCase().includes(termo)
   );
 
+  // Fecha o modal e limpa a busca.
   const fechar = () => {
     setAberto(false);
     setBusca('');

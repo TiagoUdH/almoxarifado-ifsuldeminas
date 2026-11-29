@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
+// Linha com rótulo à esquerda e valor à direita.
 export default function InfoRow({ label, value, style }) {
   return (
     <View style={[styles.infoRow, style]}>

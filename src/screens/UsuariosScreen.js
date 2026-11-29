@@ -14,6 +14,7 @@ export default function UsuariosScreen({ navigation }) {
   const { usuario } = useAuth();
   const { dados: usuarios, carregando, erro } = useObservado((cb, onErr) => observarUsuarios(cb, onErr), []);
 
+  // Aplica a alteração ao usuário e confirma o resultado.
   const alterar = async (u, campos) => {
     try {
       await atualizarUsuario(u.id, campos);
@@ -23,6 +24,7 @@ export default function UsuariosScreen({ navigation }) {
     }
   };
 
+  // Abre o menu de ações do usuário: trocar papel, ativar ou desativar.
   const abrirAcoes = u => {
     if (u.id === usuario?.uid) {
       return alerta('Atenção', 'Você não pode alterar o próprio acesso.');

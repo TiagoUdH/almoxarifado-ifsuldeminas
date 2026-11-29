@@ -14,6 +14,7 @@ import {
 import { db } from './firebase';
 import { docParaObjeto } from './doc';
 
+// Chave do AsyncStorage com a preferência de notificações.
 const CHAVE_PREFERENCIA = 'notificacoes:ativas';
 
 // Mostra a notificação mesmo com o app em primeiro plano. Chamar uma vez na inicialização.
@@ -41,6 +42,7 @@ export async function inicializarNotificacoes() {
   if (status === 'undetermined') await Notifications.requestPermissionsAsync();
 }
 
+// Indica se as notificações estão ativadas; o padrão é ativado.
 export async function notificacoesAtivadas() {
   return (await AsyncStorage.getItem(CHAVE_PREFERENCIA)) !== 'false';
 }
@@ -60,20 +62,20 @@ export async function definirNotificacoes(ativar) {
   return concedido;
 }
 
+// Alertas mais recentes primeiro.
 export function observarAlertas(callback, onError, limite = 30) {
   const q = query(collection(db, 'alertas'), orderBy('criadoEm', 'desc'), limit(limite));
   return onSnapshot(q, snap => callback(snap.docs.map(docParaObjeto)), onError);
 }
 
+// Adiciona o usuário à lista de quem já leu o alerta.
 export function marcarAlertaComoLido(alertaId, uid) {
   return updateDoc(doc(db, 'alertas', alertaId), { lidoPor: arrayUnion(uid) });
 }
 
-/**
- * Escuta novos alertas e dispara uma notificação local para cada um criado por outro
- * dispositivo (ignora o snapshot inicial e escritas locais pendentes). Retorna `unsubscribe`.
- * Sem Cloud Functions não há push remoto: funciona com o app aberto ou em segundo plano ativo.
- */
+// Escuta novos alertas e dispara notificação local para os criados por outros dispositivos.
+// Ignora o snapshot inicial e escritas locais pendentes. Retorna a função que cancela.
+// Sem Cloud Functions não há push remoto: só funciona com o app aberto ou em segundo plano.
 export function escutarNovosAlertas() {
   const q = query(collection(db, 'alertas'), orderBy('criadoEm', 'desc'), limit(20));
   let primeiro = true;

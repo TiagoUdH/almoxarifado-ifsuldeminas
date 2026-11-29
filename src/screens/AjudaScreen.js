@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 
+// Perguntas e respostas exibidas na tela de ajuda.
 const TOPICOS = [
   {
     titulo: 'Como registrar uma entrada?',
@@ -42,7 +43,9 @@ const TOPICOS = [
   },
 ];
 
+// Perguntas frequentes em lista expansível.
 export default function AjudaScreen() {
+  // Índice da pergunta aberta; nulo quando todas estão fechadas.
   const [aberto, setAberto] = useState(0);
 
   return (

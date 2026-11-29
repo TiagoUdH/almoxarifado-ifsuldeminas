@@ -12,10 +12,12 @@ import { mensagemErro } from '../services/doc';
 import { useAuth } from '../context/AuthContext';
 import { observarAlertas } from '../services/notificacoes';
 
+// Tela inicial: contadores, atalhos, alertas pendentes e últimas movimentações.
 export default function DashboardScreen({ navigation }) {
   const { usuario } = useAuth();
   const [resumo, setResumo] = useState(null);
   const { dados: alertas } = useObservado((cb, onErr) => observarAlertas(cb, onErr), []);
+  // Quantidade de alertas que o usuário atual ainda não leu.
   const naoLidos = (alertas || []).filter(a => !(a.lidoPor || []).includes(usuario?.uid)).length;
   const { dados: ultimas } = useObservado(
     (cb, onErr) => observarMovimentacoes(cb, onErr, { limite: 3 }),
@@ -35,6 +37,7 @@ export default function DashboardScreen({ navigation }) {
     }, [])
   );
 
+  // Texto do contador, ou traço quando o valor está indisponível.
   const num = chave => (resumo && resumo[chave] != null ? String(resumo[chave]) : '—');
   const erroResumo = resumo?.erro ? mensagemErro(resumo.erro) : null;
 

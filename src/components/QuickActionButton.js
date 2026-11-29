@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 
+// Botão de atalho com ícone e texto, usado no início.
 export default function QuickActionButton({ icon, label, onPress }) {
   return (
     <TouchableOpacity style={styles.actionButton} onPress={onPress}>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 
+// Campo de busca de texto.
 export default function SearchInput({ value, onChangeText, placeholder }) {
   return (
     <View style={styles.buscaContainer}>

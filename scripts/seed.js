@@ -1,19 +1,6 @@
-/* eslint-disable no-console */
-/**
- * Seed do Firestore com os dados de exemplo que existiam como mocks nas telas
- * (categorias, 8 itens e 8 movimentações) e o usuário administrador.
- *
- * Uso:
- *   ADMIN_EMAIL=admin@muz.ifsuldeminas.edu.br ADMIN_PASSWORD='senha-forte' pnpm seed --yes
- *
- * Alvo:
- *   - Projeto real: defina GOOGLE_APPLICATION_CREDENTIALS com o caminho da chave de service account
- *     (nunca commitar essa chave) e o projeto vem de EXPO_PUBLIC_FIREBASE_PROJECT_ID (.env.local).
- *   - Emulador: defina FIRESTORE_EMULATOR_HOST=localhost:8080 e FIREBASE_AUTH_EMULATOR_HOST=localhost:9099.
- *
- * É idempotente: usa IDs fixos (seed-*) e pode ser executado mais de uma vez.
- * ADMIN_PASSWORD só é necessário se o usuário ainda não existir no Auth.
- */
+// Popula o Firestore com categorias, itens e movimentações de exemplo e garante o usuário admin.
+// Uso: ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm seed --yes (a senha só é exigida se o usuário não existir).
+// Alvo: projeto real (GOOGLE_APPLICATION_CREDENTIALS) ou emulador. Idempotente, com IDs fixos seed-*.
 let initializeApp, applicationDefault, getAuth, getFirestore, Timestamp;
 try {
   // firebase-admin 12+ usa a API modular (o namespace `admin.*` não existe mais).
@@ -58,6 +45,7 @@ initializeApp({
 const db = getFirestore();
 const auth = getAuth();
 
+// Itens de exemplo, com IDs fixos para permitir reexecução.
 const ITENS = [
   { id: 'seed-item-1', nome: 'Papel A4', categoria: 'Papelaria', quantidade: 150, unidade: 'resmas', minimo: 20 },
   { id: 'seed-item-2', nome: 'Toner HP 83A', categoria: 'Informática', quantidade: 8, unidade: 'unidades', minimo: 5 },
@@ -81,6 +69,7 @@ const MOVIMENTACOES = [
   { id: 8, tipo: 'entrada', itemId: 'seed-item-4', quantidade: 10, responsavel: 'Roberto Dias', setor: 'Papelaria', data: '28/08/2026 13:15' },
 ];
 
+// Converte 'DD/MM/AAAA HH:MM' em Timestamp do Firestore.
 function paraData(texto) {
   const [dia, hora] = texto.split(' ');
   const [dd, mm, aaaa] = dia.split('/').map(Number);
@@ -88,9 +77,11 @@ function paraData(texto) {
   return Timestamp.fromDate(new Date(aaaa, mm - 1, dd, h, min));
 }
 
+// Gera o ID fixo de uma categoria a partir do nome, sem acentos nem espaços.
 const slug = nome =>
   nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
+// Cria ou atualiza o usuário admin no Auth e em users/{uid}.
 async function garantirAdmin() {
   let usuario;
   try {
@@ -120,6 +111,7 @@ async function garantirAdmin() {
   return usuario;
 }
 
+// Grava categorias, itens e movimentações de exemplo em um único lote.
 async function main() {
   const adminUser = await garantirAdmin();
   const lote = db.batch();

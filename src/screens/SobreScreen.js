@@ -3,8 +3,10 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import InfoRow from '../components/InfoRow';
 
+// Versão do app, lida do app.json.
 export const VERSAO_APP = Constants.expoConfig?.version ?? '1.0.0';
 
+// Informações gerais sobre o app e a instituição.
 export default function SobreScreen() {
   return (
     <ScrollView style={styles.container}>

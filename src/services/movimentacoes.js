@@ -16,20 +16,9 @@ import { db } from './firebase';
 import { docParaObjeto, limparCampos, ErroNegocio } from './doc';
 import { estoqueBaixo } from '../utils/estoque';
 
-/**
- * Registra entrada/saída de forma atômica: atualiza o saldo do item, cria a movimentação
- * (imutável) e, se o item cruzou o estoque mínimo, cria um alerta.
- * As Security Rules exigem que `ultimaMovimentacaoId` do item aponte para a movimentação
- * criada nesta mesma transação e que `criadoEm`/`atualizadoEm` sejam serverTimestamp().
- *
- * @param {object} p
- * @param {'entrada'|'saida'} p.tipo
- * @param {string} p.itemId
- * @param {number} p.quantidade  > 0
- * @param {{uid: string, nome: string}} p.usuario  quem registra (responsável)
- * @param {Date} [p.dataMovimento]  padrão: agora
- * Campos opcionais: setor, fornecedor, notaFiscal, finalidade, observacoes, solicitante.
- */
+// Registra entrada ou saída de forma atômica: atualiza o saldo, cria a movimentação imutável
+// e, se o item cruzou o mínimo, cria um alerta. As Rules exigem `ultimaMovimentacaoId` igual
+// ao id criado na mesma transação e datas geradas com serverTimestamp().
 export async function registrarMovimentacao({
   tipo,
   itemId,
@@ -103,10 +92,7 @@ export async function registrarMovimentacao({
   return movRef.id;
 }
 
-/**
- * Movimentações mais recentes primeiro.
- * @param {{tipo?: 'todos'|'entrada'|'saida', itemId?: string, limite?: number}} filtros
- */
+// Movimentações mais recentes primeiro, filtráveis por tipo ou por item.
 export function observarMovimentacoes(callback, onError, { tipo = 'todos', itemId, limite = 100 } = {}) {
   const restricoes = [];
   if (itemId) restricoes.push(where('itemId', '==', itemId));
@@ -120,10 +106,8 @@ export function observarMovimentacoes(callback, onError, { tipo = 'todos', itemI
   return onSnapshot(q, snap => callback(snap.docs.map(docParaObjeto)), onError);
 }
 
-/**
- * Entrada de um item que ainda não existe (somente admin, pelas Rules): cria o item já com o saldo
- * da entrada e a movimentação, no mesmo batch. Se o saldo ficar <= mínimo, também cria o alerta.
- */
+// Somente admin. Cria o item já com o saldo da entrada e a movimentação, no mesmo batch.
+// Cria também o alerta se o saldo ficar igual ou abaixo do mínimo.
 export async function registrarEntradaNovoItem({
   nome,
   categoria,

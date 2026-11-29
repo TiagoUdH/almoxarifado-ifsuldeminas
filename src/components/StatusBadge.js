@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
+// Selo colorido com o status do estoque, em tamanho pequeno ou grande.
 export default function StatusBadge({ color, text, size = 'small', style }) {
   return (
     <View style={[size === 'large' ? styles.badgeLarge : styles.badgeSmall, { backgroundColor: color }, style]}>

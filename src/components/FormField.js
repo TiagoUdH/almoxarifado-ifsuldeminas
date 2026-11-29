@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 
+// Campo de texto com rótulo; repassa as demais propriedades ao TextInput.
 export default function FormField({ label, style, inputStyle, ...inputProps }) {
   return (
     <View style={[styles.field, style]}>

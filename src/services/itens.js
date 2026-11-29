@@ -75,6 +75,7 @@ export function definirItemAtivo(id, ativo) {
   return updateDoc(doc(db, 'itens', id), { ativo, atualizadoEm: serverTimestamp() });
 }
 
+// Categorias ordenadas por nome.
 export function observarCategorias(callback, onError) {
   const q = query(collection(db, 'categorias'), orderBy('nome'));
   return onSnapshot(q, snap => callback(snap.docs.map(docParaObjeto)), onError);

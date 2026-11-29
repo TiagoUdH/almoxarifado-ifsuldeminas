@@ -7,12 +7,13 @@ import Button from '../components/Button';
 import { criarUsuario, mensagemErroAuth } from '../services/auth';
 import { mensagemErro } from '../services/doc';
 
+// Opções de papel de acesso para o novo usuário.
 const PAPEIS = [
   { value: 'almoxarife', label: 'Almoxarife' },
   { value: 'admin', label: 'Administrador' },
 ];
 
-// Somente admin.
+// Somente admin. Formulário de cadastro de novo usuário.
 export default function UsuarioFormScreen({ navigation }) {
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
@@ -23,6 +24,7 @@ export default function UsuarioFormScreen({ navigation }) {
   const [papel, setPapel] = useState('almoxarife');
   const [salvando, setSalvando] = useState(false);
 
+  // Valida os campos e cria o usuário; em sucesso, volta à lista.
   const handleCriar = async () => {
     if (!nome.trim() || !email.trim() || !senha) return alerta('Atenção', 'Preencha nome, e-mail e senha.');
     if (senha.length < 6) return alerta('Atenção', 'A senha deve ter pelo menos 6 caracteres.');

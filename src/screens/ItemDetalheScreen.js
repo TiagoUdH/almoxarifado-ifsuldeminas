@@ -12,6 +12,7 @@ import { observarItem } from '../services/itens';
 import { observarMovimentacoes } from '../services/movimentacoes';
 import { useObservado } from '../hooks/useObservado';
 
+// Detalhes de um item: dados, últimas movimentações e atalhos de entrada, saída e edição.
 export default function ItemDetalheScreen({ route, navigation }) {
   const { itemId } = route.params;
   const { isAdmin } = useAuth();
@@ -21,6 +22,7 @@ export default function ItemDetalheScreen({ route, navigation }) {
     [itemId]
   );
 
+  // Enquanto carrega, ou se o item não existe, exibe o estado correspondente.
   if (!item) {
     return (
       <View style={styles.container}>
@@ -29,6 +31,7 @@ export default function ItemDetalheScreen({ route, navigation }) {
     );
   }
 
+  // Status do estoque (normal, atenção ou baixo) conforme saldo e mínimo.
   const status = getStatusEstoque(item.quantidade, item.minimo);
 
   return (
