@@ -23,7 +23,8 @@ export default function AlterarSenhaScreen({ navigation }) {
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (erro) {
-      alerta('Não foi possível alterar', mensagemErroAuth(erro));
+      const credencialInvalida = ['auth/wrong-password', 'auth/invalid-credential'].includes(erro?.code);
+      alerta('Não foi possível alterar', credencialInvalida ? 'A senha atual está incorreta.' : mensagemErroAuth(erro));
     } finally {
       setEnviando(false);
     }
