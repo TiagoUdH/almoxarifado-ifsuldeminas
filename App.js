@@ -146,9 +146,9 @@ function Routes() {
   return (
     <Stack.Navigator>
       {!usuario ? (
-        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false, title: 'Entrar' }} />
       ) : !temAcesso ? (
-        <Stack.Screen name="SemAcesso" component={SemAcessoScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="SemAcesso" component={SemAcessoScreen} options={{ headerShown: false, title: 'Sem acesso' }} />
       ) : (
         <>
           <Stack.Screen
