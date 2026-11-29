@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import FormField from '../components/FormField';
 import Button from '../components/Button';
 import { alterarSenha, mensagemErroAuth } from '../services/auth';
@@ -11,18 +12,18 @@ export default function AlterarSenhaScreen({ navigation }) {
   const [enviando, setEnviando] = useState(false);
 
   const handleSalvar = async () => {
-    if (!atual || !nova) return Alert.alert('Atenção', 'Preencha todos os campos.');
-    if (nova.length < 6) return Alert.alert('Atenção', 'A nova senha deve ter pelo menos 6 caracteres.');
-    if (nova !== confirmacao) return Alert.alert('Atenção', 'A confirmação não confere com a nova senha.');
+    if (!atual || !nova) return alerta('Atenção', 'Preencha todos os campos.');
+    if (nova.length < 6) return alerta('Atenção', 'A nova senha deve ter pelo menos 6 caracteres.');
+    if (nova !== confirmacao) return alerta('Atenção', 'A confirmação não confere com a nova senha.');
 
     setEnviando(true);
     try {
       await alterarSenha(atual, nova);
-      Alert.alert('Senha alterada', 'Sua senha foi atualizada com sucesso.', [
+      alerta('Senha alterada', 'Sua senha foi atualizada com sucesso.', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (erro) {
-      Alert.alert('Não foi possível alterar', mensagemErroAuth(erro));
+      alerta('Não foi possível alterar', mensagemErroAuth(erro));
     } finally {
       setEnviando(false);
     }

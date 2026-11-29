@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import Button from '../components/Button';
 import Estado from '../components/Estado';
 import { useAuth } from '../context/AuthContext';
@@ -16,17 +17,18 @@ export default function UsuariosScreen({ navigation }) {
   const alterar = async (u, campos) => {
     try {
       await atualizarUsuario(u.id, campos);
+      alerta('Usuário atualizado', `${u.nome} foi atualizado.`);
     } catch (e) {
-      Alert.alert('Não foi possível alterar', mensagemErro(e));
+      alerta('Não foi possível alterar', mensagemErro(e));
     }
   };
 
   const abrirAcoes = u => {
     if (u.id === usuario.uid) {
-      return Alert.alert('Atenção', 'Você não pode alterar o próprio acesso.');
+      return alerta('Atenção', 'Você não pode alterar o próprio acesso.');
     }
     const outroPapel = u.papel === 'admin' ? 'almoxarife' : 'admin';
-    Alert.alert(u.nome, u.email, [
+    alerta(u.nome, u.email, [
       { text: `Tornar ${ROTULO_PAPEL[outroPapel]}`, onPress: () => alterar(u, { papel: outroPapel }) },
       { text: u.ativo ? 'Desativar usuário' : 'Reativar usuário', onPress: () => alterar(u, { ativo: !u.ativo }) },
       { text: 'Cancelar', style: 'cancel' },

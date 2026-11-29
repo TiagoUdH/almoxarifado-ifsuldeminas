@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import FormField from '../components/FormField';
 import ItemPicker from '../components/ItemPicker';
 import Button from '../components/Button';
@@ -44,13 +45,13 @@ export default function EntradaScreen({ route, navigation }) {
 
   const handleRegistrar = async () => {
     const qtd = parseNumero(quantidade);
-    if (!item) return Alert.alert('Atenção', 'Selecione o item.');
-    if (!Number.isFinite(qtd) || qtd <= 0) return Alert.alert('Atenção', 'Informe uma quantidade maior que zero.');
+    if (!item) return alerta('Atenção', 'Selecione o item.');
+    if (!Number.isFinite(qtd) || qtd <= 0) return alerta('Atenção', 'Informe uma quantidade maior que zero.');
 
     let dataMovimento = new Date();
     if (dataEntrada.trim()) {
       dataMovimento = parseDataBR(dataEntrada);
-      if (!dataMovimento) return Alert.alert('Atenção', 'Data inválida. Use o formato DD/MM/AAAA.');
+      if (!dataMovimento) return alerta('Atenção', 'Data inválida. Use o formato DD/MM/AAAA.');
     }
 
     setEnviando(true);
@@ -65,10 +66,13 @@ export default function EntradaScreen({ route, navigation }) {
         notaFiscal,
         observacoes,
       });
-      Alert.alert('Entrada Registrada', 'A entrada de material foi registrada com sucesso!');
       limpar();
+      alerta('Entrada Registrada', 'A entrada de material foi registrada com sucesso!', [
+        { text: 'OK' },
+        { text: 'Ver histórico', onPress: () => navigation.navigate('Historico') },
+      ]);
     } catch (erro) {
-      Alert.alert('Não foi possível registrar', mensagemErro(erro));
+      alerta('Não foi possível registrar', mensagemErro(erro));
     } finally {
       setEnviando(false);
     }

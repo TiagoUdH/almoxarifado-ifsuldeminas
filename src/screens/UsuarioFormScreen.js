@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import FormField from '../components/FormField';
 import FilterTabs from '../components/FilterTabs';
 import Button from '../components/Button';
@@ -23,17 +24,17 @@ export default function UsuarioFormScreen({ navigation }) {
   const [salvando, setSalvando] = useState(false);
 
   const handleCriar = async () => {
-    if (!nome.trim() || !email.trim() || !senha) return Alert.alert('Atenção', 'Preencha nome, e-mail e senha.');
-    if (senha.length < 6) return Alert.alert('Atenção', 'A senha deve ter pelo menos 6 caracteres.');
+    if (!nome.trim() || !email.trim() || !senha) return alerta('Atenção', 'Preencha nome, e-mail e senha.');
+    if (senha.length < 6) return alerta('Atenção', 'A senha deve ter pelo menos 6 caracteres.');
 
     setSalvando(true);
     try {
       await criarUsuario({ nome, email, senha, matricula, cargo, campus, papel });
-      Alert.alert('Usuário criado', 'Informe a senha inicial ao usuário e peça que a altere no primeiro acesso.', [
+      alerta('Usuário criado', 'Informe a senha inicial ao usuário e peça que a altere no primeiro acesso.', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (erro) {
-      Alert.alert('Não foi possível criar', erro?.code?.startsWith('auth/') ? mensagemErroAuth(erro) : mensagemErro(erro));
+      alerta('Não foi possível criar', erro?.code?.startsWith('auth/') ? mensagemErroAuth(erro) : mensagemErro(erro));
     } finally {
       setSalvando(false);
     }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import FormField from '../components/FormField';
 import Button from '../components/Button';
 import { login, mensagemErroAuth } from '../services/auth';
@@ -11,7 +12,7 @@ export default function LoginScreen() {
 
   const handleEntrar = async () => {
     if (!email.trim() || !senha) {
-      Alert.alert('Atenção', 'Informe e-mail e senha.');
+      alerta('Atenção', 'Informe e-mail e senha.');
       return;
     }
     setEnviando(true);
@@ -19,7 +20,7 @@ export default function LoginScreen() {
       await login(email, senha);
       // A navegação acontece sozinha: o AuthProvider detecta o login.
     } catch (erro) {
-      Alert.alert('Não foi possível entrar', mensagemErroAuth(erro));
+      alerta('Não foi possível entrar', mensagemErroAuth(erro));
       setEnviando(false);
     }
   };

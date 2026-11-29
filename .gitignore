@@ -48,3 +48,6 @@ ui-debug.log
 # chaves de service account (acesso total ao projeto: nunca commitar)
 *-firebase-adminsdk-*.json
 serviceAccount*.json
+
+# Playwright MCP
+.playwright-mcp/

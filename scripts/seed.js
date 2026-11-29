@@ -108,7 +108,7 @@ async function garantirAdmin() {
       nome: 'Administrador do Sistema',
       email: adminEmail,
       matricula: '123456',
-      cargo: 'Almoxarife',
+      cargo: 'Administrador',
       campus: 'Muz',
       papel: 'admin',
       ativo: true,

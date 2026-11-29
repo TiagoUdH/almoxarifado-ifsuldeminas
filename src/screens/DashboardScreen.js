@@ -8,6 +8,7 @@ import { carregarResumo } from '../services/dashboard';
 import { observarMovimentacoes } from '../services/movimentacoes';
 import { useObservado } from '../hooks/useObservado';
 import { formatarRelativa } from '../utils/data';
+import { mensagemErro } from '../services/doc';
 import { useAuth } from '../context/AuthContext';
 import { observarAlertas } from '../services/notificacoes';
 
@@ -27,14 +28,15 @@ export default function DashboardScreen({ navigation }) {
       let ativo = true;
       carregarResumo()
         .then(r => ativo && setResumo(r))
-        .catch(() => {});
+        .catch(e => ativo && setResumo({ erro: e }));
       return () => {
         ativo = false;
       };
     }, [])
   );
 
-  const num = chave => (resumo ? String(resumo[chave]) : '—');
+  const num = chave => (resumo && resumo[chave] != null ? String(resumo[chave]) : '—');
+  const erroResumo = resumo?.erro ? mensagemErro(resumo.erro) : null;
 
   return (
     <ScrollView style={styles.container}>
@@ -49,6 +51,12 @@ export default function DashboardScreen({ navigation }) {
             ⚠️ {naoLidos} {naoLidos === 1 ? 'alerta de estoque baixo' : 'alertas de estoque baixo'}
           </Text>
         </TouchableOpacity>
+      )}
+
+      {erroResumo && (
+        <View style={styles.erro}>
+          <Text style={styles.erroTexto}>Não foi possível carregar alguns números: {erroResumo}</Text>
+        </View>
       )}
 
       <View style={styles.statsContainer}>
@@ -91,6 +99,8 @@ const styles = StyleSheet.create({
   headerSubtitle: { color: '#fff', fontSize: 14, marginTop: 4 },
   alerta: { backgroundColor: '#fff3cd', margin: 10, marginBottom: 0, padding: 12, borderRadius: 8 },
   alertaTexto: { color: '#856404', fontWeight: 'bold', fontSize: 13 },
+  erro: { backgroundColor: '#f8d7da', margin: 10, marginBottom: 0, padding: 12, borderRadius: 8 },
+  erroTexto: { color: '#721c24', fontSize: 13 },
   statsContainer: { flexDirection: 'row', flexWrap: 'wrap', padding: 10 },
   section: { padding: 15 },
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 10 },

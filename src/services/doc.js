@@ -31,5 +31,6 @@ export function mensagemErro(erro) {
   if (erro instanceof ErroNegocio) return erro.message;
   if (erro?.code === 'permission-denied') return 'Você não tem permissão para realizar esta ação.';
   if (erro?.code === 'unavailable') return 'Sem conexão com o servidor. Tente novamente.';
+  if (erro?.code === 'failed-precondition') return 'Consulta indisponível: faltam índices no Firestore (pnpm deploy:firestore).';
   return 'Não foi possível concluir a operação. Tente novamente.';
 }

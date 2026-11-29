@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import FormField from '../components/FormField';
 import Button from '../components/Button';
 import Estado from '../components/Estado';
@@ -53,11 +54,11 @@ export default function ItemFormScreen({ route, navigation }) {
     const min = parseNumero(minimo);
     const qtd = quantidade.trim() ? parseNumero(quantidade) : 0;
     if (!nome.trim() || !categoria.trim() || !unidade.trim()) {
-      return Alert.alert('Atenção', 'Preencha nome, categoria e unidade.');
+      return alerta('Atenção', 'Preencha nome, categoria e unidade.');
     }
-    if (!Number.isFinite(min) || min < 0) return Alert.alert('Atenção', 'Informe um estoque mínimo válido.');
+    if (!Number.isFinite(min) || min < 0) return alerta('Atenção', 'Informe um estoque mínimo válido.');
     if (!editando && (!Number.isFinite(qtd) || qtd < 0)) {
-      return Alert.alert('Atenção', 'Informe uma quantidade inicial válida.');
+      return alerta('Atenção', 'Informe uma quantidade inicial válida.');
     }
 
     setSalvando(true);
@@ -70,9 +71,11 @@ export default function ItemFormScreen({ route, navigation }) {
       } else {
         await criarItem({ nome, categoria, unidade, minimo: min, quantidade: qtd });
       }
-      navigation.goBack();
+      alerta(editando ? 'Item atualizado' : 'Item cadastrado', editando ? 'As alterações foram salvas.' : 'O item já está disponível nas listas.', [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
     } catch (erro) {
-      Alert.alert('Não foi possível salvar', mensagemErro(erro));
+      alerta('Não foi possível salvar', mensagemErro(erro));
     } finally {
       setSalvando(false);
     }
@@ -80,7 +83,7 @@ export default function ItemFormScreen({ route, navigation }) {
 
   const handleAtivo = () => {
     const ativar = item.ativo === false;
-    Alert.alert(
+    alerta(
       ativar ? 'Reativar item' : 'Desativar item',
       ativar
         ? 'O item voltará a aparecer nas listas e nos registros.'
@@ -92,9 +95,15 @@ export default function ItemFormScreen({ route, navigation }) {
           onPress: async () => {
             try {
               await definirItemAtivo(itemId, ativar);
-              navigation.goBack();
+              alerta(ativar ? 'Item reativado' : 'Item desativado', ativar ? 'O item voltou às listas.' : 'O histórico foi mantido.', [
+                {
+                  text: 'OK',
+                  // Item desativado não tem mais detalhe útil: volta direto para a lista.
+                  onPress: () => navigation.navigate('Main', { screen: 'Itens' }),
+                },
+              ]);
             } catch (erro) {
-              Alert.alert('Não foi possível concluir', mensagemErro(erro));
+              alerta('Não foi possível concluir', mensagemErro(erro));
             }
           },
         },

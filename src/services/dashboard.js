@@ -14,12 +14,17 @@ export async function carregarResumo() {
   const movs = collection(db, 'movimentacoes');
   const inicio = Timestamp.fromDate(inicioDoDia());
 
-  const [totalItens, estoqueBaixo, saidasHoje, entradasHoje] = await Promise.all([
+  // allSettled: se uma contagem falhar (ex.: índice ausente), as outras continuam aparecendo.
+  const resultados = await Promise.allSettled([
     contar(itens, where('ativo', '==', true)),
     contar(itens, where('ativo', '==', true), where('estoqueBaixo', '==', true)),
     contar(movs, where('tipo', '==', 'saida'), where('criadoEm', '>=', inicio)),
     contar(movs, where('tipo', '==', 'entrada'), where('criadoEm', '>=', inicio)),
   ]);
+  const [totalItens, estoqueBaixo, saidasHoje, entradasHoje] = resultados.map(r =>
+    r.status === 'fulfilled' ? r.value : null
+  );
+  const falhou = resultados.find(r => r.status === 'rejected');
 
-  return { totalItens, estoqueBaixo, saidasHoje, entradasHoje };
+  return { totalItens, estoqueBaixo, saidasHoje, entradasHoje, erro: falhou ? falhou.reason : null };
 }

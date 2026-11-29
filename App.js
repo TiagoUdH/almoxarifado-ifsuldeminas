@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { useEffect } from 'react';
-import { Text, View, ActivityIndicator } from 'react-native';
+import { Text, View, ActivityIndicator, Platform } from 'react-native';
 
 import DashboardScreen from './src/screens/DashboardScreen';
 import ItensScreen from './src/screens/ItensScreen';
@@ -19,10 +19,39 @@ import UsuarioFormScreen from './src/screens/UsuarioFormScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import SemAcessoScreen from './src/screens/SemAcessoScreen';
 import AlertasScreen from './src/screens/AlertasScreen';
+import DialogoHost from './src/components/DialogoHost';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { configurarNotificacoes, inicializarNotificacoes, escutarNovosAlertas } from './src/services/notificacoes';
 
 configurarNotificacoes();
+
+// URLs na web (deep links e botão voltar do navegador). No celular o React Navigation segue sem linking.
+const linking = {
+  prefixes: [],
+  config: {
+    screens: {
+      Login: 'login',
+      SemAcesso: 'sem-acesso',
+      Main: {
+        path: '',
+        screens: {
+          Dashboard: 'inicio',
+          Itens: 'itens',
+          Entrada: 'entrada',
+          Saida: 'saida',
+          Historico: 'historico',
+          Perfil: 'perfil',
+        },
+      },
+      ItemDetalhe: 'item/:itemId',
+      ItemForm: 'item-form/:itemId?',
+      AlterarSenha: 'alterar-senha',
+      Alertas: 'alertas',
+      Usuarios: 'usuarios',
+      UsuarioForm: 'novo-usuario',
+    },
+  },
+};
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -144,9 +173,10 @@ function Routes() {
 export default function App() {
   return (
     <AuthProvider>
-      <NavigationContainer>
+      <NavigationContainer linking={Platform.OS === 'web' ? linking : undefined}>
         <StatusBar style="light" />
         <Routes />
+        <DialogoHost />
       </NavigationContainer>
     </AuthProvider>
   );

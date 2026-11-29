@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { alerta } from '../utils/dialogo';
 import Avatar from '../components/Avatar';
 import InfoRow from '../components/InfoRow';
 import MenuItem from '../components/MenuItem';
@@ -21,12 +22,12 @@ export default function PerfilScreen({ navigation }) {
     const ativas = await definirNotificacoes(!notificacoes);
     setNotificacoes(ativas);
     if (!notificacoes && !ativas) {
-      Alert.alert('Permissão necessária', 'Ative as notificações do app nas configurações do aparelho.');
+      alerta('Permissão necessária', 'Ative as notificações do app nas configurações do aparelho.');
     }
   };
 
   const handleLogout = () => {
-    Alert.alert('Sair', 'Deseja realmente sair do sistema?', [
+    alerta('Sair', 'Deseja realmente sair do sistema?', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Sair', style: 'destructive', onPress: () => sair() },
     ]);
