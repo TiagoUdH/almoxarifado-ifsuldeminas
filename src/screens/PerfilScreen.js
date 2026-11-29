@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { alerta } from '../utils/dialogo';
+import { VERSAO_APP } from './SobreScreen';
 import Avatar from '../components/Avatar';
 import InfoRow from '../components/InfoRow';
 import MenuItem from '../components/MenuItem';
@@ -62,13 +63,13 @@ export default function PerfilScreen({ navigation }) {
           <MenuItem icon="👥" label="Gerenciar Usuários" onPress={() => navigation.navigate('Usuarios')} />
         )}
         <MenuItem icon="🔒" label="Alterar Senha" onPress={() => navigation.navigate('AlterarSenha')} />
-        <MenuItem icon="📱" label="Sobre o App" />
-        <MenuItem icon="❓" label="Ajuda" />
+        <MenuItem icon="📱" label="Sobre o App" onPress={() => navigation.navigate('Sobre')} />
+        <MenuItem icon="❓" label="Ajuda" onPress={() => navigation.navigate('Ajuda')} />
       </View>
 
       <Button label="Sair do Sistema" variant="danger" onPress={handleLogout} style={{ margin: 15, borderRadius: 10 }} />
 
-      <Text style={styles.versao}>Versão 1.0.0</Text>
+      <Text style={styles.versao}>Versão {VERSAO_APP}</Text>
     </ScrollView>
   );
 }

@@ -13,3 +13,4 @@ export { default as ItemCard } from './ItemCard';
 export { default as SearchInput } from './SearchInput';
 export { default as Estado } from './Estado';
 export { default as ItemPicker } from './ItemPicker';
+export { default as ItemCombobox } from './ItemCombobox';

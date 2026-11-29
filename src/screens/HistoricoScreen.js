@@ -13,7 +13,7 @@ const FILTRO_OPTIONS = [
   { value: 'saida', label: 'Saídas' },
 ];
 
-export default function HistoricoScreen() {
+export default function HistoricoScreen({ navigation }) {
   const [filtro, setFiltro] = useState('todos');
   const { dados: movimentacoes, carregando, erro } = useObservado(
     (cb, onErr) => observarMovimentacoes(cb, onErr, { tipo: filtro }),
@@ -44,6 +44,7 @@ export default function HistoricoScreen() {
             responsavel={item.solicitante || item.responsavelNome}
             setor={item.setor || item.fornecedor || '—'}
             data={formatarDataHora(item.dataMovimento || item.criadoEm)}
+            onPress={() => navigation.navigate('MovimentacaoDetalhe', { movimentacaoId: item.id })}
           />
         )}
       />

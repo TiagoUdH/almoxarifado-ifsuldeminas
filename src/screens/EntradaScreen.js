@@ -1,21 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { alerta } from '../utils/dialogo';
 import FormField from '../components/FormField';
-import ItemPicker from '../components/ItemPicker';
+import ItemCombobox from '../components/ItemCombobox';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
 import { useObservado } from '../hooks/useObservado';
-import { observarItens } from '../services/itens';
-import { registrarMovimentacao } from '../services/movimentacoes';
+import { observarItens, observarCategorias, criarCategoria } from '../services/itens';
+import { registrarMovimentacao, registrarEntradaNovoItem } from '../services/movimentacoes';
 import { mensagemErro } from '../services/doc';
 import { parseDataBR, parseNumero } from '../utils/data';
 
 export default function EntradaScreen({ route, navigation }) {
-  const { usuario, perfil } = useAuth();
+  const { usuario, perfil, isAdmin } = useAuth();
   const { dados: itens } = useObservado((cb, onErr) => observarItens(cb, onErr), []);
 
+  const { dados: categorias } = useObservado((cb, onErr) => observarCategorias(cb, onErr), []);
+
   const [itemId, setItemId] = useState(null);
+  // Item que ainda não existe (somente admin cadastra): preenchido ao digitar um nome novo.
+  const [novoNome, setNovoNome] = useState(null);
+  const [categoria, setCategoria] = useState('');
+  const [unidade, setUnidade] = useState('');
+  const [minimo, setMinimo] = useState('');
   const [quantidade, setQuantidade] = useState('');
   const [fornecedor, setFornecedor] = useState('');
   const [notaFiscal, setNotaFiscal] = useState('');
@@ -36,6 +43,10 @@ export default function EntradaScreen({ route, navigation }) {
 
   const limpar = () => {
     setItemId(null);
+    setNovoNome(null);
+    setCategoria('');
+    setUnidade('');
+    setMinimo('');
     setQuantidade('');
     setFornecedor('');
     setNotaFiscal('');
@@ -45,7 +56,7 @@ export default function EntradaScreen({ route, navigation }) {
 
   const handleRegistrar = async () => {
     const qtd = parseNumero(quantidade);
-    if (!item) return alerta('Atenção', 'Selecione o item.');
+    if (!item && !novoNome) return alerta('Atenção', 'Selecione um item ou digite o nome de um item novo.');
     if (!Number.isFinite(qtd) || qtd <= 0) return alerta('Atenção', 'Informe uma quantidade maior que zero.');
 
     let dataMovimento = new Date();
@@ -54,23 +65,56 @@ export default function EntradaScreen({ route, navigation }) {
       if (!dataMovimento) return alerta('Atenção', 'Data inválida. Use o formato DD/MM/AAAA.');
     }
 
+    const min = minimo.trim() ? parseNumero(minimo) : 0;
+    if (novoNome) {
+      if (!categoria.trim() || !unidade.trim()) {
+        return alerta('Atenção', 'Informe a categoria e a unidade do novo item.');
+      }
+      if (!Number.isFinite(min) || min < 0) return alerta('Atenção', 'Informe um estoque mínimo válido.');
+    }
+
     setEnviando(true);
     try {
-      await registrarMovimentacao({
-        tipo: 'entrada',
-        itemId: item.id,
-        quantidade: qtd,
-        usuario: { uid: usuario.uid, nome: perfil.nome },
-        dataMovimento,
-        fornecedor,
-        notaFiscal,
-        observacoes,
-      });
+      const responsavel = { uid: usuario.uid, nome: perfil.nome };
+      if (novoNome) {
+        const existe = (categorias || []).some(c => c.nome.toLowerCase() === categoria.trim().toLowerCase());
+        if (!existe) await criarCategoria(categoria);
+        await registrarEntradaNovoItem({
+          nome: novoNome,
+          categoria,
+          unidade,
+          minimo: min,
+          quantidade: qtd,
+          usuario: responsavel,
+          dataMovimento,
+          fornecedor,
+          notaFiscal,
+          observacoes,
+        });
+      } else {
+        await registrarMovimentacao({
+          tipo: 'entrada',
+          itemId: item.id,
+          quantidade: qtd,
+          usuario: responsavel,
+          dataMovimento,
+          fornecedor,
+          notaFiscal,
+          observacoes,
+        });
+      }
+      const criouItem = !!novoNome;
       limpar();
-      alerta('Entrada Registrada', 'A entrada de material foi registrada com sucesso!', [
+      alerta(
+        'Entrada Registrada',
+        criouItem
+          ? 'O item foi cadastrado e a entrada registrada com sucesso!'
+          : 'A entrada de material foi registrada com sucesso!',
+        [
         { text: 'OK' },
-        { text: 'Ver histórico', onPress: () => navigation.navigate('Historico') },
-      ]);
+          { text: 'Ver histórico', onPress: () => navigation.navigate('Historico') },
+        ]
+      );
     } catch (erro) {
       alerta('Não foi possível registrar', mensagemErro(erro));
     } finally {
@@ -83,7 +127,17 @@ export default function EntradaScreen({ route, navigation }) {
       <View style={styles.form}>
         <Text style={styles.title}>Registrar Entrada de Material</Text>
 
-        <ItemPicker itens={itens} valor={item} onSelecionar={i => setItemId(i.id)} />
+        <ItemCombobox
+          itens={itens}
+          valor={item}
+          novoNome={novoNome}
+          onSelecionarItem={i => setItemId(i.id)}
+          onNovoItem={isAdmin ? setNovoNome : undefined}
+          onLimpar={() => {
+            setItemId(null);
+            setNovoNome(null);
+          }}
+        />
 
         <View style={styles.row}>
           <FormField
@@ -97,11 +151,39 @@ export default function EntradaScreen({ route, navigation }) {
           <FormField
             label="Unidade"
             style={{ flex: 1, marginLeft: 10 }}
-            placeholder="Selecione o item"
-            value={item?.unidade || ''}
-            editable={false}
+            placeholder={novoNome ? 'un, kg, L...' : 'Selecione o item'}
+            value={novoNome ? unidade : item?.unidade || ''}
+            onChangeText={setUnidade}
+            editable={!!novoNome}
           />
         </View>
+
+        {novoNome && (
+          <View style={styles.novoItem}>
+            <Text style={styles.novoTitulo}>Dados do novo item</Text>
+            <FormField label="Categoria" placeholder="Ex: Papelaria" value={categoria} onChangeText={setCategoria} />
+            {(categorias || []).length > 0 && (
+              <View style={styles.chips}>
+                {categorias.map(c => (
+                  <TouchableOpacity
+                    key={c.id}
+                    style={[styles.chip, categoria === c.nome && styles.chipAtivo]}
+                    onPress={() => setCategoria(c.nome)}
+                  >
+                    <Text style={[styles.chipTexto, categoria === c.nome && styles.chipTextoAtivo]}>{c.nome}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+            <FormField
+              label="Estoque mínimo"
+              placeholder="0"
+              keyboardType="numeric"
+              value={minimo}
+              onChangeText={setMinimo}
+            />
+          </View>
+        )}
 
         <FormField
           label="Fornecedor"
@@ -142,6 +224,13 @@ export default function EntradaScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f5f5f5' },
+  novoItem: { backgroundColor: '#eaf4ff', padding: 12, borderRadius: 8, marginBottom: 15 },
+  novoTitulo: { fontSize: 14, fontWeight: 'bold', color: '#1E90FF', marginBottom: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: -8, marginBottom: 15 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddd', marginRight: 8, marginBottom: 8 },
+  chipAtivo: { backgroundColor: '#1E90FF', borderColor: '#1E90FF' },
+  chipTexto: { fontSize: 12, color: '#555' },
+  chipTextoAtivo: { color: '#fff', fontWeight: 'bold' },
   form: { padding: 20 },
   title: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 20, textAlign: 'center' },
   row: { flexDirection: 'row' },

@@ -19,6 +19,9 @@ import UsuarioFormScreen from './src/screens/UsuarioFormScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import SemAcessoScreen from './src/screens/SemAcessoScreen';
 import AlertasScreen from './src/screens/AlertasScreen';
+import MovimentacaoDetalheScreen from './src/screens/MovimentacaoDetalheScreen';
+import SobreScreen from './src/screens/SobreScreen';
+import AjudaScreen from './src/screens/AjudaScreen';
 import DialogoHost from './src/components/DialogoHost';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { configurarNotificacoes, inicializarNotificacoes, escutarNovosAlertas } from './src/services/notificacoes';
@@ -49,6 +52,9 @@ const linking = {
       Alertas: 'alertas',
       Usuarios: 'usuarios',
       UsuarioForm: 'novo-usuario',
+      MovimentacaoDetalhe: 'movimentacao/:movimentacaoId',
+      Sobre: 'sobre',
+      Ajuda: 'ajuda',
     },
   },
 };
@@ -163,6 +169,9 @@ function Routes() {
           <Stack.Screen name="Alertas" component={AlertasScreen} options={{ title: 'Alertas de Estoque' }} />
           <Stack.Screen name="ItemForm" component={ItemFormScreen} options={{ title: 'Item' }} />
           <Stack.Screen name="Usuarios" component={UsuariosScreen} options={{ title: 'Usuários' }} />
+          <Stack.Screen name="MovimentacaoDetalhe" component={MovimentacaoDetalheScreen} options={{ title: 'Detalhes da Movimentação' }} />
+          <Stack.Screen name="Sobre" component={SobreScreen} options={{ title: 'Sobre o App' }} />
+          <Stack.Screen name="Ajuda" component={AjudaScreen} options={{ title: 'Ajuda' }} />
           <Stack.Screen name="UsuarioForm" component={UsuarioFormScreen} options={{ title: 'Novo Usuário' }} />
         </>
       )}

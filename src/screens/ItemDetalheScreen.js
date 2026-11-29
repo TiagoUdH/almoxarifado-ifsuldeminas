@@ -71,8 +71,8 @@ export default function ItemDetalheScreen({ route, navigation }) {
 
       {item.ativo !== false && (
         <View style={styles.actions}>
-          <Button label="Registrar Entrada" onPress={() => navigation.navigate('Entrada', { itemId })} style={{ marginBottom: 10 }} />
-          <Button label="Registrar Saída" variant="secondary" onPress={() => navigation.navigate('Saida', { itemId })} style={{ marginBottom: 10 }} />
+          <Button label="Registrar Entrada" onPress={() => navigation.navigate('Main', { screen: 'Entrada', params: { itemId } })} style={{ marginBottom: 10 }} />
+          <Button label="Registrar Saída" variant="secondary" onPress={() => navigation.navigate('Main', { screen: 'Saida', params: { itemId } })} style={{ marginBottom: 10 }} />
         </View>
       )}
     </ScrollView>
